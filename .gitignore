@@ -15,3 +15,4 @@ local_data/portal-sync.log
 local_data/portal-sync.lock
 local_data/portal-sync-cache.json
 local_data/portal-login-backoff.json
+local_data/portal-browser-profile/

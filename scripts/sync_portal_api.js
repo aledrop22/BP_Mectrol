@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { needsDetailRefresh, recordsChanged, sourceFingerprint } from './portal_sync_cache.js'
 import { portalApiValidationError } from './portal_api_response.js'
+import { obterTokenViaNavegador } from './portal_browser_session.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const localDir = path.join(root, 'local_data')
@@ -554,10 +555,28 @@ async function sincronizar(token) {
   }))
 }
 
+async function tentarRenovarToken(mensagemErro) {
+  const erros = []
+  try {
+    return await loginPortal()
+  } catch (error) {
+    erros.push(error.message)
+  }
+  try {
+    const token = await obterTokenViaNavegador()
+    storeCredential(credentialTargets.session, token)
+    return token
+  } catch (error) {
+    erros.push(error.message)
+  }
+  const detalhes = erros.filter(Boolean).join(' | ')
+  throw new Error(detalhes ? `${mensagemErro} Detalhes: ${detalhes}` : mensagemErro)
+}
+
 async function obterToken() {
   const token = readPortalToken()
   if (token) return token
-  return loginPortal()
+  return tentarRenovarToken('Não foi possível obter uma sessão válida do portal.')
 }
 
 async function main() {
@@ -570,7 +589,7 @@ async function main() {
       await sincronizar(token)
     } catch (error) {
       if (!isTokenExpirado(error)) throw error
-      token = await loginPortal()
+      token = await tentarRenovarToken('A sessão do portal expirou e não foi possível renová-la.')
       await sincronizar(token)
     }
   } finally {
