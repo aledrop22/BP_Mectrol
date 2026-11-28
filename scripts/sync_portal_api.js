@@ -150,6 +150,33 @@ function isTokenExpirado(error) {
   return /token de sess[aã]o do portal expirou|token inv[aá]lido/i.test(error?.message || '')
 }
 
+function publicarJsonAlterado() {
+  const git = (args) =>
+    spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', windowsHide: true, timeout: 60000 })
+  try {
+    git(['add', '--', 'public/historico_bps_desenho.json'])
+    const staged = git(['diff', '--cached', '--quiet', '--', 'public/historico_bps_desenho.json'])
+    if (staged.status === 0) return
+    const commit = git([
+      'commit',
+      '-m',
+      'Sincronizar BPs do portal automaticamente',
+      '--',
+      'public/historico_bps_desenho.json',
+    ])
+    if (commit.status !== 0) {
+      console.error(`Commit automático dos dados falhou: ${(commit.stderr || commit.stdout || '').trim()}`)
+      return
+    }
+    const push = git(['push'])
+    if (push.status !== 0) {
+      console.error(`Push automático dos dados falhou: ${(push.stderr || push.stdout || '').trim()}`)
+    }
+  } catch (error) {
+    console.error(`Publicação automática dos dados falhou: ${error.message}`)
+  }
+}
+
 function getText(value) {
   if (value == null) return ''
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
@@ -532,6 +559,7 @@ async function sincronizar(token) {
   if (dadosAlterados) await salvarJsonAtomico(outputPath, payload)
   await salvarJsonAtomico(publicOutputPath, payload)
   await salvarJsonAtomico(cachePath, { schemaVersion: 1, assinaturas: nextFingerprints })
+  if (dadosAlterados) publicarJsonAlterado()
 
   const coverage = Object.fromEntries(
     ['Cliente', 'Nota_Fiscal', 'Quantidade', 'Filial', 'Vendedor', 'Defeito'].map((field) => [
