@@ -63,6 +63,7 @@ export default function DashboardNextBP() {
   const [dataFim, setDataFim] = useState('2026-11-18');
   const [filtroFilial, setFiltroFilial] = useState('Todas');
   const [filtroEtapa, setFiltroEtapa] = useState('TODAS');
+  const [filtroConta, setFiltroConta] = useState('TODAS');
   const [filtroSolicitacao, setFiltroSolicitacao] = useState('TODOS');
   const [busca, setBusca] = useState('');
 
@@ -102,7 +103,7 @@ export default function DashboardNextBP() {
     };
 
     void atualizarDados();
-    const intervalo = setInterval(() => void atualizarDados(), 5 * 60 * 1000);
+    const intervalo = setInterval(() => void atualizarDados(), 60 * 1000);
     return () => {
       ativo = false;
       clearInterval(intervalo);
@@ -178,6 +179,8 @@ export default function DashboardNextBP() {
       const matchEtapa =
         filtroEtapa === 'TODAS' || etapaItem === filtroEtapa;
       const matchSolicitacao = correspondeFiltroSolicitacao(item, filtroSolicitacao);
+      const matchConta =
+        filtroConta === 'TODAS' || (item.contas || []).includes(filtroConta);
       const termo = busca.trim().toLowerCase();
       const matchBusca =
         !termo ||
@@ -185,9 +188,9 @@ export default function DashboardNextBP() {
         item.cliente.toLowerCase().includes(termo) ||
         item.nf.toLowerCase().includes(termo) ||
         item.vendedor.toLowerCase().includes(termo);
-      return matchFilial && matchEtapa && matchSolicitacao && matchBusca;
+      return matchFilial && matchEtapa && matchSolicitacao && matchConta && matchBusca;
     });
-  }, [bpsPorPeriodo, filtroFilial, filtroEtapa, filtroSolicitacao, busca]);
+  }, [bpsPorPeriodo, filtroFilial, filtroEtapa, filtroSolicitacao, filtroConta, busca]);
 
   const mapaPosicoes = useMemo(() => {
     const ativos = bpsOrdenados.filter((b) => obterEtapaMacroBP(b) !== 'CONCLUIDO');
@@ -434,6 +437,8 @@ export default function DashboardNextBP() {
             onMudarFilial={setFiltroFilial}
             filtroEtapa={filtroEtapa}
             onMudarEtapa={setFiltroEtapa}
+            filtroConta={filtroConta}
+            onMudarFiltroConta={setFiltroConta}
             filtroSolicitacao={filtroSolicitacao}
             onMudarFiltroSolicitacao={setFiltroSolicitacao}
             busca={busca}

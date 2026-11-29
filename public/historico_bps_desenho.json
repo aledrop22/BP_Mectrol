@@ -1,6 +1,8 @@
 {
   "schemaVersion": 1,
-  "atualizadoEm": "2026-11-28T21:43:01.287Z",
+  "conta": "croqui",
+  "contaNome": "Conta Croqui",
+  "atualizadoEm": "2026-11-29T16:38:45.303Z",
   "total": 36,
   "registros": [
     {
@@ -94,7 +96,8 @@
           "Entrega": "05/11/2026 13:19",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54015",
@@ -195,7 +198,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54292",
@@ -296,7 +300,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54300",
@@ -413,7 +418,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54461",
@@ -546,7 +552,8 @@
           "Entrega": "18/11/2026 11:06",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54462",
@@ -655,7 +662,8 @@
           "Entrega": "",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54463",
@@ -764,7 +772,8 @@
           "Entrega": "",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54528",
@@ -865,7 +874,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54537",
@@ -998,7 +1008,8 @@
           "Entrega": "17/11/2026 17:45",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54538",
@@ -1099,7 +1110,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54567",
@@ -1200,7 +1212,8 @@
           "Entrega": "",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54680",
@@ -1373,7 +1386,8 @@
           "Entrega": "16/11/2026 13:49",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54682",
@@ -1506,7 +1520,8 @@
           "Entrega": "27/11/2026 16:48",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54686",
@@ -1639,7 +1654,8 @@
           "Entrega": "16/11/2026 13:49",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54767",
@@ -1724,7 +1740,8 @@
           "Entrega": "26/11/2026 17:02",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54772",
@@ -1833,7 +1850,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54815",
@@ -1942,7 +1960,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54847",
@@ -2075,7 +2094,8 @@
           "Entrega": "17/11/2026 17:46",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54867",
@@ -2176,7 +2196,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54869",
@@ -2309,7 +2330,8 @@
           "Entrega": "24/11/2026 09:20",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54878",
@@ -2442,7 +2464,8 @@
           "Entrega": "24/11/2026 09:20",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54879",
@@ -2551,7 +2574,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54904",
@@ -2684,7 +2708,8 @@
           "Entrega": "24/11/2026 09:21",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54941",
@@ -2817,7 +2842,8 @@
           "Entrega": "24/11/2026 10:17",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54942",
@@ -2926,7 +2952,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54950",
@@ -3059,7 +3086,8 @@
           "Entrega": "24/11/2026 09:21",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54951",
@@ -3176,7 +3204,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "54984",
@@ -3285,7 +3314,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "55014",
@@ -3394,7 +3424,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "55040",
@@ -3503,7 +3534,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "55069",
@@ -3596,7 +3628,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "55116",
@@ -3729,7 +3762,8 @@
           "Entrega": "26/11/2026 17:59",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "55117",
@@ -3830,7 +3864,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "55119",
@@ -3963,7 +3998,8 @@
           "Entrega": "26/11/2026 17:59",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "55156",
@@ -4048,7 +4084,8 @@
           "Entrega": "26/11/2026 17:04",
           "Concluido": true
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     },
     {
       "BP": "55330",
@@ -4149,7 +4186,8 @@
           "Entrega": "",
           "Concluido": false
         }
-      ]
+      ],
+      "Conta": "Conta Croqui"
     }
   ]
 }

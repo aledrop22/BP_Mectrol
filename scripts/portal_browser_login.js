@@ -1,8 +1,10 @@
-import { loginManualNavegador } from './portal_browser_session.js'
+import { loginManualNavegador, perfilDirParaConta } from './portal_browser_session.js'
 
-loginManualNavegador()
+const contaArg = process.argv.find((arg) => arg.startsWith('--conta='))?.split('=')[1] || 'croqui'
+
+loginManualNavegador({ profileDir: perfilDirParaConta(contaArg) })
   .then(() => {
-    console.log('Sessão do portal salva no perfil de automação. A coleta voltará a atualizar sozinha.')
+    console.log(`Sessão do portal salva no perfil de automação (${contaArg}). A coleta voltará a atualizar sozinha.`)
     process.exit(0)
   })
   .catch((error) => {

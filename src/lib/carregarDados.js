@@ -62,33 +62,107 @@ function mapearRegistro(reg, idx) {
   };
 }
 
-export async function carregarDados() {
-  let arquivo;
-  let ultimoErro;
+const FONTES_BPS = [
+  {
+    conta: 'croqui',
+    contaNome: 'Conta Croqui',
+    urls: ['/api/bps', '/historico_bps_desenho.json'],
+  },
+  {
+    conta: 'total',
+    contaNome: 'Conta Acesso Total',
+    urls: ['/historico_bps_desenho_total.json'],
+  },
+];
 
-  for (const origem of ['/api/bps', '/historico_bps_desenho.json']) {
+const CAMPOS_COMPLETUDE = [
+  'Cliente',
+  'Nota_Fiscal',
+  'Filial',
+  'Vendedor',
+  'Descricao',
+  'Defeito',
+  'Motivo_Recebimento',
+];
+
+function completudeRegistro(reg) {
+  const campos = CAMPOS_COMPLETUDE.filter(
+    (campo) => reg[campo] != null && String(reg[campo]).trim() !== ''
+  ).length;
+  const historico = Array.isArray(reg.Historico) ? reg.Historico.length : 0;
+  return campos + historico;
+}
+
+async function buscarFonte(fonte) {
+  let ultimoErro;
+  for (const origem of fonte.urls) {
     try {
       const resp = await fetch(origem, { cache: 'no-store' });
       if (resp.ok) {
-        arquivo = await resp.json();
-        break;
+        const payload = await resp.json();
+        if (payload && Array.isArray(payload.registros) && payload.registros.length) {
+          return {
+            ...payload,
+            conta: payload.conta || fonte.conta,
+            contaNome: payload.contaNome || fonte.contaNome,
+          };
+        }
+        ultimoErro = new Error('O armazenamento não retornou registros de BP válidos.');
+      } else {
+        ultimoErro = new Error(`Não foi possível carregar os dados de BPs (HTTP ${resp.status}).`);
+        ultimoErro.status = resp.status;
       }
-      ultimoErro = new Error(`Não foi possível carregar os dados de BPs (HTTP ${resp.status}).`);
-      ultimoErro.status = resp.status;
     } catch (error) {
       ultimoErro = error;
     }
   }
+  return { erro: ultimoErro };
+}
 
-  if (!arquivo) {
+export async function carregarDados() {
+  const fontes = await Promise.all(FONTES_BPS.map(buscarFonte));
+  const payloads = fontes.filter((fonte) => fonte && Array.isArray(fonte.registros));
+  const ultimoErro = fontes.map((fonte) => fonte?.erro).find(Boolean);
+
+  if (!payloads.length) {
     throw ultimoErro || new Error('Não foi possível carregar os dados de BPs.');
   }
-  if (!arquivo || !Array.isArray(arquivo.registros) || !arquivo.registros.length) {
-    throw new Error('O armazenamento não retornou registros de BP válidos.');
+
+  const porBp = new Map();
+  for (const payload of payloads) {
+    for (const reg of payload.registros) {
+      const bp = String(reg.BP || reg.Solicitacao || '').trim();
+      if (!bp) continue;
+      const existente = porBp.get(bp);
+      if (!existente) {
+        porBp.set(bp, {
+          reg,
+          contas: [payload.conta],
+          contaNomes: [payload.contaNome],
+        });
+      } else {
+        if (!existente.contas.includes(payload.conta)) {
+          existente.contas.push(payload.conta);
+          existente.contaNomes.push(payload.contaNome);
+        }
+        if (completudeRegistro(reg) > completudeRegistro(existente.reg)) {
+          existente.reg = reg;
+        }
+      }
+    }
   }
 
-  const mapeados = arquivo.registros
-    .map((reg, idx) => mapearRegistro(reg, idx))
+  const registros = [...porBp.values()].sort((a, b) => Number(a.reg.BP) - Number(b.reg.BP));
+  if (!registros.length) throw new Error('O armazenamento não retornou registros de BP válidos.');
+
+  const mapeados = registros
+    .map((item, idx) => {
+      const mapped = mapearRegistro(item.reg, idx);
+      if (!mapped) return null;
+      mapped.contas = item.contas;
+      mapped.contaNomes = item.contaNomes;
+      return mapped;
+    })
     .filter(Boolean);
   if (!mapeados.length) throw new Error('O armazenamento não retornou registros de BP válidos.');
   return ordenarFilaBPs(mapeados);

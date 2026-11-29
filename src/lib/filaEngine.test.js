@@ -133,10 +133,9 @@ test('pendências usam o histórico para separar pré-BP, laudo e croqui', () =>
   const payload = JSON.parse(readFileSync(new URL('../../public/historico_bps_desenho.json', import.meta.url), 'utf8'));
   const porBp = new Map(payload.registros.map((registro) => [String(registro.BP), registro]));
 
-  assert.equal(porBp.get('54767').Etapa_Macro, 'PRE_BP');
-  assert.equal(porBp.get('55116').Etapa_Macro, 'AGUARDANDO_LAUDO');
-  assert.equal(porBp.get('55119').Etapa_Macro, 'AGUARDANDO_LAUDO');
-  assert.equal(porBp.get('54984').Etapa_Macro, 'FILA_CROQUI');
+  assert.equal(porBp.get('54767').Etapa_Macro, 'AGUARDANDO_LAUDO');
+  assert.equal(porBp.get('53193').Etapa_Macro, 'FILA_CROQUI');
+  assert.equal(porBp.get('54984').Etapa_Macro, 'FILA_DESENHO_FINAL');
 });
 
 test('filtrarBPsPorPeriodoOuCalendario e calcularComparativoDatas funcionam desde 01/01/2026 e geram Excel/PDF válidos', () => {

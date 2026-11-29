@@ -4,24 +4,50 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { needsDetailRefresh, recordsChanged, sourceFingerprint } from './portal_sync_cache.js'
 import { portalApiValidationError } from './portal_api_response.js'
-import { obterTokenViaNavegador } from './portal_browser_session.js'
+import { obterTokenViaNavegador, perfilDirParaConta } from './portal_browser_session.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const localDir = path.join(root, 'local_data')
-const outputPath = path.join(localDir, 'historico_bps_desenho.json')
 const publicDir = path.join(root, 'public')
-const publicOutputPath = path.join(publicDir, 'historico_bps_desenho.json')
-const cachePath = path.join(localDir, 'portal-sync-cache.json')
-const lockPath = path.join(localDir, 'portal-sync.lock')
-const loginBackoffPath = path.join(localDir, 'portal-login-backoff.json')
 const credentialScript = path.join(root, 'scripts', 'credential_manager.ps1')
 const apiBase = 'https://bp.mectrol.com.br/webservice/index.php/'
 const requestTimeoutMs = 30000
 const portalProcess = 'RECEBIMENTO DE MATERIAL EM ESTOQUE'
+
+const CONTAS = {
+  croqui: {
+    arquivo: 'historico_bps_desenho.json',
+    nome: 'Conta Croqui',
+    session: 'BP_MECTROL_PORTAL_SESSION',
+    user: 'BP_MECTROL_PORTAL_USER',
+    pass: 'BP_MECTROL_PORTAL_PASS',
+  },
+  total: {
+    arquivo: 'historico_bps_desenho_total.json',
+    nome: 'Conta Acesso Total',
+    session: 'BP_MECTROL_PORTAL_SESSION_2',
+    user: 'BP_MECTROL_PORTAL_USER_2',
+    pass: 'BP_MECTROL_PORTAL_PASS_2',
+  },
+}
+
+const contaArg = process.argv.find((arg) => arg.startsWith('--conta='))?.split('=')[1] || 'croqui'
+const conta = CONTAS[contaArg]
+if (!conta) {
+  console.error(`Conta desconhecida: ${contaArg}. Use --conta=croqui ou --conta=total.`)
+  process.exit(1)
+}
+
+const outputPath = path.join(localDir, conta.arquivo)
+const publicOutputPath = path.join(publicDir, conta.arquivo)
+const cachePath = path.join(localDir, `portal-sync-cache-${contaArg}.json`)
+const lockPath = path.join(localDir, `portal-sync-${contaArg}.lock`)
+const loginBackoffPath = path.join(localDir, `portal-login-backoff-${contaArg}.json`)
+const profileDir = perfilDirParaConta(contaArg)
 const credentialTargets = {
-  session: 'BP_MECTROL_PORTAL_SESSION',
-  user: 'BP_MECTROL_PORTAL_USER',
-  pass: 'BP_MECTROL_PORTAL_PASS',
+  session: conta.session,
+  user: conta.user,
+  pass: conta.pass,
 }
 const listTypes = [
   { tipo: 0, category: 'PENDENCIAS', status: 'Pendente', priority: 0 },
@@ -148,33 +174,6 @@ async function loginPortal() {
 
 function isTokenExpirado(error) {
   return /token de sess[aã]o do portal expirou|token inv[aá]lido/i.test(error?.message || '')
-}
-
-function publicarJsonAlterado() {
-  const git = (args) =>
-    spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', windowsHide: true, timeout: 60000 })
-  try {
-    git(['add', '--', 'public/historico_bps_desenho.json'])
-    const staged = git(['diff', '--cached', '--quiet', '--', 'public/historico_bps_desenho.json'])
-    if (staged.status === 0) return
-    const commit = git([
-      'commit',
-      '-m',
-      'Sincronizar BPs do portal automaticamente',
-      '--',
-      'public/historico_bps_desenho.json',
-    ])
-    if (commit.status !== 0) {
-      console.error(`Commit automático dos dados falhou: ${(commit.stderr || commit.stdout || '').trim()}`)
-      return
-    }
-    const push = git(['push'])
-    if (push.status !== 0) {
-      console.error(`Push automático dos dados falhou: ${(push.stderr || push.stdout || '').trim()}`)
-    }
-  } catch (error) {
-    console.error(`Publicação automática dos dados falhou: ${error.message}`)
-  }
 }
 
 function getText(value) {
@@ -542,6 +541,7 @@ async function sincronizar(token) {
       record = previous.record
       reusedCount += 1
     }
+    record.Conta = conta.nome
     records.push(record)
     nextFingerprints[record.BP] = fingerprint
   }
@@ -550,6 +550,8 @@ async function sincronizar(token) {
   const dadosAlterados = recordsChanged(previousPayload?.registros, records)
   const payload = {
     schemaVersion: 1,
+    conta: contaArg,
+    contaNome: conta.nome,
     atualizadoEm: dadosAlterados
       ? new Date().toISOString()
       : previousPayload.atualizadoEm,
@@ -559,7 +561,6 @@ async function sincronizar(token) {
   if (dadosAlterados) await salvarJsonAtomico(outputPath, payload)
   await salvarJsonAtomico(publicOutputPath, payload)
   await salvarJsonAtomico(cachePath, { schemaVersion: 1, assinaturas: nextFingerprints })
-  if (dadosAlterados) publicarJsonAlterado()
 
   const coverage = Object.fromEntries(
     ['Cliente', 'Nota_Fiscal', 'Quantidade', 'Filial', 'Vendedor', 'Defeito'].map((field) => [
@@ -591,7 +592,7 @@ async function tentarRenovarToken(mensagemErro) {
     erros.push(error.message)
   }
   try {
-    const token = await obterTokenViaNavegador()
+    const token = await obterTokenViaNavegador({ profileDir })
     storeCredential(credentialTargets.session, token)
     return token
   } catch (error) {

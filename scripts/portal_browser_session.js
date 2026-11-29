@@ -4,21 +4,26 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const portalProfileDir = path.join(root, 'local_data', 'portal-browser-profile')
+export const portalProfileDirTotal = path.join(root, 'local_data', 'portal-browser-profile-total')
 export const portalUrl = 'https://bp.mectrol.com.br/'
 
 const TOKEN_REGEX = /^[A-Za-z0-9._-]{20,512}$/
 const DEFAULT_TIMEOUT_MS = 90000
 
-async function launchPortalContext({ headless }) {
+export function perfilDirParaConta(conta = 'croqui') {
+  return conta === 'total' ? portalProfileDirTotal : portalProfileDir
+}
+
+async function launchPortalContext({ headless, profileDir = portalProfileDir }) {
   const options = {
     headless,
     viewport: { width: 1366, height: 768 },
     args: ['--disable-blink-features=AutomationControlled'],
   }
   try {
-    return await chromium.launchPersistentContext(portalProfileDir, { ...options, channel: 'chrome' })
+    return await chromium.launchPersistentContext(profileDir, { ...options, channel: 'chrome' })
   } catch {
-    return await chromium.launchPersistentContext(portalProfileDir, { ...options, channel: 'msedge' })
+    return await chromium.launchPersistentContext(profileDir, { ...options, channel: 'msedge' })
   }
 }
 
@@ -32,8 +37,8 @@ function extrairTokenDaPagina(page) {
   }).catch(() => null)
 }
 
-export async function obterTokenViaNavegador({ headless = true, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
-  const context = await launchPortalContext({ headless })
+export async function obterTokenViaNavegador({ headless = true, timeoutMs = DEFAULT_TIMEOUT_MS, profileDir = portalProfileDir } = {}) {
+  const context = await launchPortalContext({ headless, profileDir })
   let tokenHeader = null
   try {
     const page = context.pages()[0] || (await context.newPage())
@@ -62,8 +67,9 @@ export async function obterTokenViaNavegador({ headless = true, timeoutMs = DEFA
         })
         .catch(() => false)
       if (formularioLoginVisivel) {
+        const contaArg = profileDir === portalProfileDirTotal ? ' --conta=total' : ''
         throw new Error(
-          'A sessão do navegador de automação expirou e o portal pediu login. Rode "node scripts/portal_browser_login.js" e entre uma vez no navegador que abrir.'
+          `A sessão do navegador de automação expirou e o portal pediu login. Rode "node scripts/portal_browser_login.js${contaArg}" e entre uma vez no navegador que abrir.`
         )
       }
       throw new Error('O navegador de automação não retornou um token de sessão do portal dentro do tempo limite.')
@@ -75,8 +81,8 @@ export async function obterTokenViaNavegador({ headless = true, timeoutMs = DEFA
   }
 }
 
-export async function loginManualNavegador() {
-  const context = await launchPortalContext({ headless: false })
+export async function loginManualNavegador({ profileDir = portalProfileDir } = {}) {
+  const context = await launchPortalContext({ headless: false, profileDir })
   try {
     const page = context.pages()[0] || (await context.newPage())
     let tokenHeader = null

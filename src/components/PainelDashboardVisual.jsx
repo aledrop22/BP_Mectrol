@@ -85,6 +85,8 @@ export default function PainelDashboardVisual({
   onMudarFilial,
   filtroEtapa,
   onMudarEtapa,
+  filtroConta = 'TODAS',
+  onMudarFiltroConta = () => {},
   filtroSolicitacao,
   onMudarFiltroSolicitacao,
   busca,
@@ -101,6 +103,18 @@ export default function PainelDashboardVisual({
   onAtualizarEquipeFilial,
   onNotificar = () => {},
 }) {
+  const contasDisponiveis = useMemo(() => {
+    const mapa = new Map();
+    todosBps.forEach((item) => {
+      const contas = item.contas || [];
+      const nomes = item.contaNomes || [];
+      contas.forEach((conta, idx) => {
+        if (!mapa.has(conta)) mapa.set(conta, nomes[idx] || conta);
+      });
+    });
+    return [...mapa.entries()];
+  }, [todosBps]);
+
   // Opção no Modelo 3 (BP Dash 3) para alternar entre Colunas Verticais e Barras Horizontais
   const [orientacaoGraficoFilial, setOrientacaoGraficoFilial] = useState('COLUNAS'); // 'COLUNAS' | 'BARRAS'
 
@@ -736,7 +750,13 @@ export default function PainelDashboardVisual({
                       </span>
                     </div>
                     <p className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                      {item.filial} · {item.quantidade} fusos · Prazo Envio:{' '}
+                      {item.filial} · {item.quantidade} fusos
+                      {(item.contas || []).length > 1 && (
+                        <span style={{ color: 'var(--accent-text)' }}>
+                          {' '}· Contas: {(item.contaNomes || item.contas).join(' + ')}
+                        </span>
+                      )}
+                      {' '}· Prazo Envio:{' '}
                       <strong className="text-red-400">{item.prazoEnvio}</strong>
                     </p>
                     <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
@@ -775,6 +795,27 @@ export default function PainelDashboardVisual({
                   <option value="EM_ANDAMENTO">Minhas Solicitações em Andamento</option>
                   <option value="ATIVIDADES_EXECUTADAS">Minhas Atividades Executadas</option>
                 </select>
+
+                {contasDisponiveis.length > 1 && (
+                  <select
+                    aria-label="Filtrar por Conta do Portal"
+                    value={filtroConta}
+                    onChange={(e) => onMudarFiltroConta(e.target.value)}
+                    className="rounded-lg px-2.5 py-1 text-xs font-semibold border"
+                    style={{
+                      backgroundColor: 'var(--bg-elevated)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    <option value="TODAS">Conta: Todas</option>
+                    {contasDisponiveis.map(([contaId, contaNome]) => (
+                      <option key={contaId} value={contaId}>
+                        {contaNome}
+                      </option>
+                    ))}
+                  </select>
+                )}
 
                 <select
                   aria-label="Filtrar por Filial"
