@@ -13,6 +13,7 @@ const credentialScript = path.join(root, 'scripts', 'credential_manager.ps1')
 const apiBase = 'https://bp.mectrol.com.br/webservice/index.php/'
 const requestTimeoutMs = 30000
 const portalProcess = 'RECEBIMENTO DE MATERIAL EM ESTOQUE'
+const portalProcessoIdTotal = '59'
 
 const CONTAS = {
   croqui: {
@@ -28,6 +29,7 @@ const CONTAS = {
     session: 'BP_MECTROL_PORTAL_SESSION_2',
     user: 'BP_MECTROL_PORTAL_USER_2',
     pass: 'BP_MECTROL_PORTAL_PASS_2',
+    filtrarProcessoPortal: true,
   },
 }
 
@@ -258,15 +260,21 @@ async function salvarJsonAtomico(filePath, value) {
   await rename(temporaryPath, filePath)
 }
 
-async function requestJson(url, token) {
-  const response = await fetch(url, {
-    headers: {
-      Accept: 'application/json',
-      'X-Auth-Token': token,
-      'X-Frontend': 'beta',
-    },
-    signal: AbortSignal.timeout(requestTimeoutMs),
-  })
+async function requestJson(url, token, attempt = 0) {
+  let response
+  try {
+    response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+        'X-Auth-Token': token,
+        'X-Frontend': 'beta',
+      },
+      signal: AbortSignal.timeout(requestTimeoutMs),
+    })
+  } catch (error) {
+    if (attempt === 0) return requestJson(url, token, attempt + 1)
+    throw error
+  }
   if (!response.ok) throw new Error(`API do portal respondeu HTTP ${response.status} em ${url.pathname}.`)
   let payload
   try {
@@ -287,6 +295,7 @@ async function listarProcessos(token, listType) {
   while (skip < total) {
     const url = new URL('solicitacao/listar_todas/', apiBase)
     url.searchParams.set('tipo_listagem', String(listType.tipo))
+    if (conta.filtrarProcessoPortal) url.searchParams.set('processo_id', portalProcessoIdTotal)
     url.searchParams.set('tela_listagem', '1')
     url.searchParams.set('dx_grid', 'true')
     url.searchParams.set('skip', String(skip))
@@ -514,7 +523,8 @@ async function sincronizar(token) {
       (row) => normalizar(row.processo_nome).replace(/\s+\d+$/, '') === portalProcess
     )
     for (const row of bpProcesses) {
-      const bp = numeroBP(row)
+      const bpSolicitacao = getText(row.solicitacao_id).replace(/\D/g, '')
+      const bp = bpSolicitacao || numeroBP(row)
       const previous = latestByBp.get(bp)
       if (!previous || listType.priority < previous.listType.priority) {
         latestByBp.set(bp, { row, listType })
