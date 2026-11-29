@@ -5,7 +5,6 @@ import {
   Activity,
   GanttChartSquare,
   BarChart3,
-  Ruler,
   ShieldAlert,
   Building2,
   Sun,
@@ -37,14 +36,6 @@ export const MODELOS_DASHBOARD = [
     nome: 'Volume por Filial & Realizado vs. A Fazer (Ref. BP Dash 3)',
     origem: 'BP Dash 3',
     icon: BarChart3,
-  },
-  {
-    id: 'AUTORAL_1',
-    curto: 'Fluxo de Departamentos',
-    sub: 'Depto. Manutenção → Depto. Projeto',
-    nome: 'Fluxo Operacional: Depto. Manutenção → Fila de Croqui (Depto. Projeto) → Desenho Final (Depto. Projeto)',
-    origem: 'Depto. Projeto',
-    icon: Ruler,
   },
   {
     id: 'AUTORAL_2',

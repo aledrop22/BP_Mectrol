@@ -1,6 +1,6 @@
 // Base de dados estruturada MECTROL NextBP:
 // Suporta os 3 Modelos inspirados nos Dashboards de referência (BP Dash 1, BP Dash 2 e BP Dash 3)
-// + os 3 Modelos Operacionais MECTROL (Fluxo de Departamentos, Fila & Diretoria, e 10 Filiais & 5 Etapas).
+// + os 2 Modelos Operacionais MECTROL (Fila & Diretoria, e 10 Filiais & 5 Etapas).
 
 export const FILIAIS_DB_INICIAL = [
   {
