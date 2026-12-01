@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "total",
   "contaNome": "Conta Acesso Total",
-  "atualizadoEm": "2026-12-01T19:38:35.921Z",
-  "total": 94,
+  "atualizadoEm": "2026-12-01T19:39:24.984Z",
+  "total": 93,
   "registros": [
     {
       "BP": "31431",
@@ -10469,148 +10469,6 @@
           "Inicio": "06/04/2026 13:17",
           "Entrega": "06/04/2026 13:17",
           "Concluido": true
-        }
-      ],
-      "Conta": "Conta Acesso Total"
-    },
-    {
-      "BP": "44694",
-      "Solicitacao": "44694",
-      "Cliente": "AAM DO BRASIL",
-      "Razao_Social": "",
-      "Nota_Fiscal": "",
-      "Quantidade": null,
-      "Motivo_Recebimento": "",
-      "Defeito": "não informado",
-      "Filial": "",
-      "Assistente": "Lucas Nogueira",
-      "Vendedor": "Raul Santana",
-      "Chegada": "05/01/2026",
-      "Prazo": "30/11/2026 11:31",
-      "Entrega": "",
-      "Atraso": "",
-      "Status": "Pendente",
-      "Solicitado_Em": "16/12/2025 11:12",
-      "Solicitante": "Patricia Nogueira Tavares",
-      "Responsavel": "[U] Cristian Souza, [U] João Pedro Pavani Custódio, [U] Juan Terenciani, [U] Rebeca Lima, [U] Willian Sabino",
-      "Categoria_Solicitacao": "PENDENCIAS",
-      "Atividade": "CONFECCIONAR DESENHO - ETAPA 01",
-      "Descricao": "N° DA NOTA FISCAL: 224991; FILIAL RESPONSÁVEL: COMERCIAL CURITIBA; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 05/01/2026;",
-      "Etapa_Macro": "FILA_DESENHO_FINAL",
-      "Laudo_Manutencao_Difuso": "2026-02-26 10:17:31",
-      "Laudo_Manutencao_Final": "2026-02-27 10:40:25",
-      "Historico": [
-        {
-          "Atividade": "RECEBIMENTO DA NF DIGITAL",
-          "Usuario": "Patricia Nogueira Tavares",
-          "Executor": "Patricia Nogueira Tavares",
-          "Inicio": "16/12/2025 11:12",
-          "Entrega": "16/12/2025 11:14",
-          "Concluido": true
-        },
-        {
-          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
-          "Usuario": "Patricia Nogueira Tavares",
-          "Executor": "Lucas Nogueira",
-          "Inicio": "16/12/2025 11:14",
-          "Entrega": "22/12/2025 09:17",
-          "Concluido": true
-        },
-        {
-          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
-          "Usuario": "Lucas Nogueira",
-          "Executor": "Estoque",
-          "Inicio": "22/12/2025 09:17",
-          "Entrega": "05/01/2026 09:19",
-          "Concluido": true
-        },
-        {
-          "Atividade": "ENTRADA DE NOTA FISCAL",
-          "Usuario": "Estoque",
-          "Executor": "Patricia Nogueira Tavares",
-          "Inicio": "05/01/2026 09:19",
-          "Entrega": "13/01/2026 15:29",
-          "Concluido": true
-        },
-        {
-          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
-          "Usuario": "Estoque",
-          "Executor": "Inspeção de qualidade",
-          "Inicio": "05/01/2026 09:19",
-          "Entrega": "26/02/2026 10:17",
-          "Concluido": true
-        },
-        {
-          "Atividade": "REALIZAÇÃO DE CROQUI",
-          "Usuario": "Estoque",
-          "Executor": "Juan Terenciani",
-          "Inicio": "05/01/2026 09:19",
-          "Entrega": "08/01/2026 16:51",
-          "Concluido": true
-        },
-        {
-          "Atividade": "",
-          "Usuario": "Hugo Yamasita Domingues",
-          "Executor": "",
-          "Inicio": "06/01/2026 10:52",
-          "Entrega": "",
-          "Concluido": false
-        },
-        {
-          "Atividade": "GERAR PEDIDO DE RETORNO",
-          "Usuario": "Patricia Nogueira Tavares",
-          "Executor": "Patricia Nogueira Tavares",
-          "Inicio": "13/01/2026 15:29",
-          "Entrega": "14/01/2026 08:20",
-          "Concluido": true
-        },
-        {
-          "Atividade": "LAUDO DE MANUTENÇÃO - FINAL",
-          "Usuario": "Inspeção de qualidade",
-          "Executor": "Manutenção",
-          "Inicio": "26/02/2026 10:17",
-          "Entrega": "27/02/2026 10:40",
-          "Concluido": true
-        },
-        {
-          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
-          "Usuario": "Manutenção",
-          "Executor": "Gabriela Pereira",
-          "Inicio": "27/02/2026 10:40",
-          "Entrega": "27/11/2026 13:42",
-          "Concluido": true
-        },
-        {
-          "Atividade": "",
-          "Usuario": "Lucas Nogueira",
-          "Executor": "",
-          "Inicio": "14/07/2026 09:04",
-          "Entrega": "",
-          "Concluido": false
-        },
-        {
-          "Atividade": "REALIZAR MANUTENÇÃO",
-          "Usuario": "Gabriela Pereira",
-          "Executor": "Manutenção",
-          "Inicio": "27/11/2026 13:42",
-          "Entrega": "27/11/2026 15:31",
-          "Concluido": true
-        },
-        {
-          "Atividade": "CONFECCIONAR DESENHO - ETAPA 01",
-          "Usuario": "Manutenção",
-          "Executor": "",
-          "Inicio": "27/11/2026 15:31",
-          "Entrega": "",
-          "Concluido": false
-        },
-        {
-          "Atividade": "FATURAR",
-          "Usuario": "Manutenção",
-          "Executor": "",
-          "Inicio": "27/11/2026 15:31",
-          "Entrega": "",
-          "Concluido": false
         }
       ],
       "Conta": "Conta Acesso Total"
