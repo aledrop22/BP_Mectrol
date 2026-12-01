@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "total",
   "contaNome": "Conta Acesso Total",
-  "atualizadoEm": "2026-11-29T23:48:12.725Z",
-  "total": 95,
+  "atualizadoEm": "2026-12-01T19:38:35.921Z",
+  "total": 94,
   "registros": [
     {
       "BP": "31431",
@@ -11953,132 +11953,6 @@
           "Inicio": "22/01/2026 16:33",
           "Entrega": "22/01/2026 16:34",
           "Concluido": true
-        }
-      ],
-      "Conta": "Conta Acesso Total"
-    },
-    {
-      "BP": "45341",
-      "Solicitacao": "45341",
-      "Cliente": "SEW EURODRIVE BRASIL",
-      "Razao_Social": "",
-      "Nota_Fiscal": "",
-      "Quantidade": null,
-      "Motivo_Recebimento": "",
-      "Defeito": "FUSO PARA MANUTENÇÃO",
-      "Filial": "",
-      "Assistente": "Diego Cordeiro Preissler",
-      "Vendedor": "IGOR",
-      "Chegada": "14/01/2026",
-      "Prazo": "27/11/2026 15:12",
-      "Entrega": "",
-      "Atraso": "",
-      "Status": "Pendente",
-      "Solicitado_Em": "13/01/2026 18:35",
-      "Solicitante": "Patricia Nogueira Tavares",
-      "Responsavel": "[U] Cristian Souza, [U] João Pedro Pavani Custódio, [U] Juan Terenciani, [U] Rebeca Lima, [U] Willian Sabino",
-      "Categoria_Solicitacao": "PENDENCIAS",
-      "Atividade": "CONFECCIONAR DESENHO - ETAPA 01",
-      "Descricao": "N° DA NOTA FISCAL: 572728; FILIAL RESPONSÁVEL: COMERCIAL CAMPINAS; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 14/01/2026;",
-      "Etapa_Macro": "FILA_DESENHO_FINAL",
-      "Laudo_Manutencao_Difuso": "2026-01-14 10:44:08",
-      "Laudo_Manutencao_Final": "2026-01-14 10:52:09",
-      "Historico": [
-        {
-          "Atividade": "RECEBIMENTO DA NF DIGITAL",
-          "Usuario": "Patricia Nogueira Tavares",
-          "Executor": "Patricia Nogueira Tavares",
-          "Inicio": "13/01/2026 18:35",
-          "Entrega": "13/01/2026 18:36",
-          "Concluido": true
-        },
-        {
-          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
-          "Usuario": "Patricia Nogueira Tavares",
-          "Executor": "Diego Cordeiro Preissler",
-          "Inicio": "13/01/2026 18:36",
-          "Entrega": "14/01/2026 09:15",
-          "Concluido": true
-        },
-        {
-          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
-          "Usuario": "Diego Cordeiro Preissler",
-          "Executor": "Estoque",
-          "Inicio": "14/01/2026 09:15",
-          "Entrega": "14/01/2026 09:31",
-          "Concluido": true
-        },
-        {
-          "Atividade": "ENTRADA DE NOTA FISCAL",
-          "Usuario": "Estoque",
-          "Executor": "Patricia Nogueira Tavares",
-          "Inicio": "14/01/2026 09:31",
-          "Entrega": "14/01/2026 16:47",
-          "Concluido": true
-        },
-        {
-          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
-          "Usuario": "Estoque",
-          "Executor": "Manutenção",
-          "Inicio": "14/01/2026 09:31",
-          "Entrega": "14/01/2026 10:44",
-          "Concluido": true
-        },
-        {
-          "Atividade": "REALIZAÇÃO DE CROQUI",
-          "Usuario": "Estoque",
-          "Executor": "Juan Terenciani",
-          "Inicio": "14/01/2026 09:31",
-          "Entrega": "28/01/2026 17:00",
-          "Concluido": true
-        },
-        {
-          "Atividade": "LAUDO DE MANUTENÇÃO - FINAL",
-          "Usuario": "Manutenção",
-          "Executor": "Manutenção",
-          "Inicio": "14/01/2026 10:44",
-          "Entrega": "14/01/2026 10:52",
-          "Concluido": true
-        },
-        {
-          "Atividade": "GERAR PEDIDO DE RETORNO",
-          "Usuario": "Patricia Nogueira Tavares",
-          "Executor": "Patricia Nogueira Tavares",
-          "Inicio": "14/01/2026 16:47",
-          "Entrega": "14/01/2026 17:00",
-          "Concluido": true
-        },
-        {
-          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
-          "Usuario": "Juan Terenciani",
-          "Executor": "Vanessa Santos",
-          "Inicio": "28/01/2026 17:00",
-          "Entrega": "26/11/2026 15:54",
-          "Concluido": true
-        },
-        {
-          "Atividade": "REALIZAR MANUTENÇÃO",
-          "Usuario": "Vanessa Santos",
-          "Executor": "Manutenção",
-          "Inicio": "26/11/2026 15:54",
-          "Entrega": "27/11/2026 09:12",
-          "Concluido": true
-        },
-        {
-          "Atividade": "CONFECCIONAR DESENHO - ETAPA 01",
-          "Usuario": "Manutenção",
-          "Executor": "",
-          "Inicio": "27/11/2026 09:12",
-          "Entrega": "",
-          "Concluido": false
-        },
-        {
-          "Atividade": "FATURAR",
-          "Usuario": "Manutenção",
-          "Executor": "",
-          "Inicio": "27/11/2026 09:12",
-          "Entrega": "",
-          "Concluido": false
         }
       ],
       "Conta": "Conta Acesso Total"
