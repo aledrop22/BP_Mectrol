@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-01T10:57:07.635Z",
-  "total": 37,
+  "atualizadoEm": "2026-12-01T11:29:06.720Z",
+  "total": 38,
   "registros": [
     {
       "BP": "53193",
@@ -4159,6 +4159,84 @@
           "Usuario": "Estoque",
           "Executor": "",
           "Inicio": "01/12/2026 07:56",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55277",
+      "Solicitacao": "55277",
+      "Cliente": "FIDIA DO BRASIL COMERCIO DE EQUIPAMENTOS LTDA",
+      "Razao_Social": "",
+      "Nota_Fiscal": "3470",
+      "Quantidade": 3,
+      "Motivo_Recebimento": "",
+      "Defeito": "PRE CARGA; FOLGA; ANALISE EMPENAMENTO; POLIMENTO.\n\nSEGUNDO INFORMAÇÕES DO CLIENTE, OS FUSOS ENCONTRAM-SE EM BOAS CONDIÇÕES DE CONSERVAÇÃO. O PRINCIPAL PROBLEMA IDENTIFICADO NO ENVIO ESTÁ RELACIONADO À PRÉ-CARGA",
+      "Filial": "03.02 - COMERCIAL SAO PAULO",
+      "Assistente": "Ingryd Heloisa Geraldo da Silva",
+      "Vendedor": "VICTOR AUGUSTO SILVA",
+      "Chegada": "01/12/2026",
+      "Prazo": "01/12/2026 17:28",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "26/11/2026 10:45",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 3470; CLIENTE/FORNECEDOR: FIDIA DO BRASIL COMERCIO DE EQUIPAMENTOS LTDA; N° DA NOTA FISCAL: 3470; FILIAL RESPONSÁVEL: 03.02 - COMERCIAL SAO PAULO; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 01/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "26/11/2026 10:45",
+          "Entrega": "26/11/2026 10:45",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Ingryd Heloisa Geraldo da Silva",
+          "Inicio": "26/11/2026 10:45",
+          "Entrega": "26/11/2026 11:00",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Ingryd Heloisa Geraldo da Silva",
+          "Executor": "Estoque",
+          "Inicio": "26/11/2026 11:00",
+          "Entrega": "01/12/2026 08:28",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "01/12/2026 08:28",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "01/12/2026 08:28",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "01/12/2026 08:28",
           "Entrega": "",
           "Concluido": false
         }
