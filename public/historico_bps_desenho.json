@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-01T11:29:06.720Z",
-  "total": 38,
+  "atualizadoEm": "2026-12-01T12:47:04.508Z",
+  "total": 39,
   "registros": [
     {
       "BP": "53193",
@@ -4237,6 +4237,84 @@
           "Usuario": "Estoque",
           "Executor": "",
           "Inicio": "01/12/2026 08:28",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55329",
+      "Solicitacao": "55329",
+      "Cliente": "TOYOTA DO BRASIL LTDA",
+      "Razao_Social": "",
+      "Nota_Fiscal": "105902",
+      "Quantidade": 2,
+      "Motivo_Recebimento": "",
+      "Defeito": "Fuso para manutenção.",
+      "Filial": "03.04 - COMERCIAL CAMPINAS",
+      "Assistente": "Vanessa Santos",
+      "Vendedor": "IGOR LEAL",
+      "Chegada": "01/12/2026",
+      "Prazo": "02/12/2026 08:46",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "27/11/2026 10:40",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 105902; CLIENTE/FORNECEDOR: TOYOTA DO BRASIL LTDA; N° DA NOTA FISCAL: 105902; FILIAL RESPONSÁVEL: 03.04 - COMERCIAL CAMPINAS; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 01/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "27/11/2026 10:40",
+          "Entrega": "27/11/2026 10:40",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Vanessa Santos",
+          "Inicio": "27/11/2026 10:40",
+          "Entrega": "30/11/2026 09:38",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Vanessa Santos",
+          "Executor": "Estoque",
+          "Inicio": "30/11/2026 09:38",
+          "Entrega": "01/12/2026 09:46",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "01/12/2026 09:46",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "01/12/2026 09:46",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "01/12/2026 09:46",
           "Entrega": "",
           "Concluido": false
         }
