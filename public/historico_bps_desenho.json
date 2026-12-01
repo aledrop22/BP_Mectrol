@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-01T13:09:28.883Z",
-  "total": 40,
+  "atualizadoEm": "2026-12-01T14:27:19.475Z",
+  "total": 41,
   "registros": [
     {
       "BP": "53193",
@@ -4495,6 +4495,84 @@
           "Usuario": "Alexandre Cardoso de Souza",
           "Executor": "",
           "Inicio": "27/11/2026 15:41",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55416",
+      "Solicitacao": "55416",
+      "Cliente": "FAGOR EDERLAN BRASILEIRA AUTO-PECAS LTDA.",
+      "Razao_Social": "",
+      "Nota_Fiscal": "242114",
+      "Quantidade": 1,
+      "Motivo_Recebimento": "",
+      "Defeito": "Fuso enviado para análise de reparo.",
+      "Filial": "03.07 - COMERCIAL BELO HORIZONTE",
+      "Assistente": "Mariana Mara",
+      "Vendedor": "IGOR LEAL",
+      "Chegada": "01/12/2026",
+      "Prazo": "02/12/2026 10:26",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "01/12/2026 11:15",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 242114; CLIENTE/FORNECEDOR: FAGOR EDERLAN BRASILEIRA AUTO-PECAS LTDA.; N° DA NOTA FISCAL: 242114; FILIAL RESPONSÁVEL: 03.07 - COMERCIAL BELO HORIZONTE; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 01/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "01/12/2026 11:15",
+          "Entrega": "01/12/2026 11:15",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Mariana Mara",
+          "Inicio": "01/12/2026 11:15",
+          "Entrega": "01/12/2026 11:22",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Mariana Mara",
+          "Executor": "Estoque",
+          "Inicio": "01/12/2026 11:22",
+          "Entrega": "01/12/2026 11:26",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "01/12/2026 11:26",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "01/12/2026 11:26",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "01/12/2026 11:26",
           "Entrega": "",
           "Concluido": false
         }
