@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-01T15:00:39.392Z",
-  "total": 42,
+  "atualizadoEm": "2026-12-03T12:39:17.851Z",
+  "total": 43,
   "registros": [
     {
       "BP": "53193",
@@ -4315,6 +4315,84 @@
           "Usuario": "Estoque",
           "Executor": "",
           "Inicio": "01/12/2026 10:08",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55206",
+      "Solicitacao": "55206",
+      "Cliente": "H.F. SISTEMAS DE FREIO LTDA",
+      "Razao_Social": "",
+      "Nota_Fiscal": "195761",
+      "Quantidade": 1,
+      "Motivo_Recebimento": "",
+      "Defeito": "Recuperação de fuso",
+      "Filial": "03.06 - COMERCIAL JOINVILLE",
+      "Assistente": "Alan Cardeck",
+      "Vendedor": "Carlos Maia",
+      "Chegada": "03/12/2026",
+      "Prazo": "04/12/2026 08:38",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "24/11/2026 15:40",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 195761; CLIENTE/FORNECEDOR: H.F. SISTEMAS DE FREIO LTDA; N° DA NOTA FISCAL: 195761; FILIAL RESPONSÁVEL: 03.06 - COMERCIAL JOINVILLE; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 03/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "24/11/2026 15:40",
+          "Entrega": "24/11/2026 15:40",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Alan Cardeck",
+          "Inicio": "24/11/2026 15:40",
+          "Entrega": "25/11/2026 13:54",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Alan Cardeck",
+          "Executor": "Estoque",
+          "Inicio": "25/11/2026 13:54",
+          "Entrega": "03/12/2026 09:38",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "03/12/2026 09:38",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "03/12/2026 09:38",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "03/12/2026 09:38",
           "Entrega": "",
           "Concluido": false
         }
