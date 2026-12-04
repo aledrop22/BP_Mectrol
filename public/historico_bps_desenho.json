@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-04T18:59:04.325Z",
+  "atualizadoEm": "2026-12-04T19:45:04.352Z",
   "total": 45,
   "registros": [
     {
@@ -4453,18 +4453,18 @@
       "Vendedor": "VICTOR AUGUSTO SILVA",
       "Chegada": "01/12/2026",
       "Prazo": "01/12/2026 17:28",
-      "Entrega": "",
+      "Entrega": "04/12/2026 16:44",
       "Atraso": "",
-      "Status": "Pendente",
+      "Status": "Concluído",
       "Solicitado_Em": "26/11/2026 10:45",
       "Solicitante": "Admin",
       "Responsavel": "[G] Desenho",
-      "Categoria_Solicitacao": "PENDENCIAS",
+      "Categoria_Solicitacao": "ATIVIDADES_EXECUTADAS",
       "Atividade": "REALIZAÇÃO DE CROQUI",
       "Descricao": "N° DA NF: 3470; CLIENTE/FORNECEDOR: FIDIA DO BRASIL COMERCIO DE EQUIPAMENTOS LTDA; N° DA NOTA FISCAL: 3470; FILIAL RESPONSÁVEL: 03.02 - COMERCIAL SAO PAULO; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 01/12/2026;",
-      "Etapa_Macro": "PRE_BP",
-      "Laudo_Manutencao_Difuso": "",
-      "Laudo_Manutencao_Final": "",
+      "Etapa_Macro": "FILA_DESENHO_FINAL",
+      "Laudo_Manutencao_Difuso": "2026-12-02 10:23:36",
+      "Laudo_Manutencao_Final": "2026-12-02 10:39:12",
       "Historico": [
         {
           "Atividade": "RECEBIMENTO DA NF DIGITAL",
@@ -4493,24 +4493,48 @@
         {
           "Atividade": "ENTRADA DE NOTA FISCAL",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Patricia Nogueira Tavares",
           "Inicio": "01/12/2026 08:28",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "02/12/2026 08:43",
+          "Concluido": true
         },
         {
           "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Manutenção",
           "Inicio": "01/12/2026 08:28",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "02/12/2026 10:23",
+          "Concluido": true
         },
         {
           "Atividade": "REALIZAÇÃO DE CROQUI",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Alexandre Cardoso de Souza",
           "Inicio": "01/12/2026 08:28",
+          "Entrega": "04/12/2026 16:44",
+          "Concluido": true
+        },
+        {
+          "Atividade": "GERAR PEDIDO DE RETORNO",
+          "Usuario": "Patricia Nogueira Tavares",
+          "Executor": "Patricia Nogueira Tavares",
+          "Inicio": "02/12/2026 08:43",
+          "Entrega": "02/12/2026 09:26",
+          "Concluido": true
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO - FINAL",
+          "Usuario": "Manutenção",
+          "Executor": "Manutenção",
+          "Inicio": "02/12/2026 10:23",
+          "Entrega": "02/12/2026 10:39",
+          "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "04/12/2026 16:44",
           "Entrega": "",
           "Concluido": false
         }
