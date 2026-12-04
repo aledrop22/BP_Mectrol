@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-04T18:32:03.878Z",
-  "total": 44,
+  "atualizadoEm": "2026-12-04T18:59:04.325Z",
+  "total": 45,
   "registros": [
     {
       "BP": "53193",
@@ -4847,6 +4847,92 @@
           "Usuario": "Estoque",
           "Executor": "",
           "Inicio": "04/12/2026 15:31",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55471",
+      "Solicitacao": "55471",
+      "Cliente": "CESTARI-INDL E COML S/A",
+      "Razao_Social": "",
+      "Nota_Fiscal": "158564",
+      "Quantidade": 3,
+      "Motivo_Recebimento": "",
+      "Defeito": "NÃO CONSTA",
+      "Filial": "03.01 - COMERCIAL BAURU",
+      "Assistente": "Valdeci Antônio Cardoso Junior",
+      "Vendedor": "LUCAS NOGUEIRA",
+      "Chegada": "04/12/2026",
+      "Prazo": "07/12/2026 15:58",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "03/12/2026 09:31",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 158564; CLIENTE/FORNECEDOR: CESTARI-INDL E COML S/A; N° DA NOTA FISCAL: 158564; FILIAL RESPONSÁVEL: 03.01 - COMERCIAL BAURU; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 04/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "03/12/2026 09:31",
+          "Entrega": "03/12/2026 09:31",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Valdeci Antônio Cardoso Junior",
+          "Inicio": "03/12/2026 09:31",
+          "Entrega": "03/12/2026 13:28",
+          "Concluido": true
+        },
+        {
+          "Atividade": "",
+          "Usuario": "Pamela Alves",
+          "Executor": "",
+          "Inicio": "03/12/2026 13:16",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Valdeci Antônio Cardoso Junior",
+          "Executor": "Estoque",
+          "Inicio": "03/12/2026 13:28",
+          "Entrega": "04/12/2026 15:58",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "04/12/2026 15:58",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "04/12/2026 15:58",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "04/12/2026 15:58",
           "Entrega": "",
           "Concluido": false
         }
