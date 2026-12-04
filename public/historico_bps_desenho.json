@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-04T11:42:03.708Z",
+  "atualizadoEm": "2026-12-04T16:59:04.286Z",
   "total": 43,
   "registros": [
     {
@@ -1671,18 +1671,18 @@
       "Vendedor": "LUCAS NOGUEIRA",
       "Chegada": "19/11/2026",
       "Prazo": "20/11/2026 14:04",
-      "Entrega": "",
+      "Entrega": "04/12/2026 13:58",
       "Atraso": "",
-      "Status": "Pendente",
+      "Status": "Concluído",
       "Solicitado_Em": "05/11/2026 17:05",
       "Solicitante": "Admin",
       "Responsavel": "[G] Desenho",
-      "Categoria_Solicitacao": "PENDENCIAS",
+      "Categoria_Solicitacao": "ATIVIDADES_EXECUTADAS",
       "Atividade": "REALIZAÇÃO DE CROQUI",
       "Descricao": "N° DA NF: 160; CLIENTE/FORNECEDOR: INFRAMERICA CONCESSIONARIA DO AEROPORTO DE BRASILIA SA; N° DA NOTA FISCAL: 160; FILIAL RESPONSÁVEL: 03.01 - COMERCIAL BAURU; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 19/11/2026;",
-      "Etapa_Macro": "AGUARDANDO_LAUDO",
-      "Laudo_Manutencao_Difuso": "",
-      "Laudo_Manutencao_Final": "",
+      "Etapa_Macro": "FILA_DESENHO_FINAL",
+      "Laudo_Manutencao_Difuso": "2026-12-02 08:34:57",
+      "Laudo_Manutencao_Final": "2026-12-02 08:53:22",
       "Historico": [
         {
           "Atividade": "RECEBIMENTO DA NF DIGITAL",
@@ -1719,18 +1719,18 @@
         {
           "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Manutenção",
           "Inicio": "19/11/2026 15:04",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "02/12/2026 08:34",
+          "Concluido": true
         },
         {
           "Atividade": "REALIZAÇÃO DE CROQUI",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Alexandre Cardoso de Souza",
           "Inicio": "19/11/2026 15:04",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "04/12/2026 13:58",
+          "Concluido": true
         },
         {
           "Atividade": "GERAR PEDIDO DE RETORNO",
@@ -1739,6 +1739,22 @@
           "Inicio": "26/11/2026 15:00",
           "Entrega": "26/11/2026 17:02",
           "Concluido": true
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO - FINAL",
+          "Usuario": "Manutenção",
+          "Executor": "Manutenção",
+          "Inicio": "02/12/2026 08:34",
+          "Entrega": "02/12/2026 08:53",
+          "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "04/12/2026 13:58",
+          "Entrega": "",
+          "Concluido": false
         }
       ],
       "Conta": "Conta Croqui"
