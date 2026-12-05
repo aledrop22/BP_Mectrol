@@ -12,7 +12,7 @@ Se o log indicar que o token de sessão expirou ou é inválido, o sincronizador
 
 ## Atualização automática e painel
 
-A tarefa `Mectrol BP dashboard sync` executa a coleta a cada um minuto enquanto a conta do Windows estiver conectada, totalmente em segundo plano (janela oculta e navegador headless na renovação de sessão). Para instalar ou verificar a tarefa, execute `scripts/install_portal_sync_task.ps1`. Cada ciclo roda o sincronizador duas vezes — uma por conta do portal (`--conta=croqui` e `--conta=total`) — e depois publica os JSONs alterados em um único commit/push. Cada sincronização consulta as quatro listas e reutiliza detalhes sem alterações. Uma falha não sobrescreve o último JSON válido; o log fica em `local_data/portal-sync.log`.
+A tarefa `Mectrol BP dashboard sync` executa a coleta a cada um minuto enquanto a conta do Windows estiver conectada, 100% invisível: o agendador chama `wscript.exe` com `scripts/run_portal_sync_hidden.vbs`, que roda o PowerShell sem criar janela de console (sem flash na tela). Para instalar ou verificar a tarefa, execute `scripts/install_portal_sync_task.ps1`. Cada ciclo roda o sincronizador duas vezes — uma por conta do portal (`--conta=croqui` e `--conta=total`) — e depois publica os JSONs alterados em um único commit/push. Cada sincronização consulta as quatro listas e reutiliza detalhes sem alterações. Uma falha não sobrescreve o último JSON válido; o log fica em `local_data/portal-sync.log`.
 
 O painel integra as duas contas: BPs visíveis nas duas aparecem uma única vez com selo "Contas: ...", e o filtro "Conta" separa as atividades por usuário de origem. O painel se auto-atualiza a cada 60 segundos.
 

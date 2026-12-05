@@ -78,10 +78,12 @@ export default function DashboardNextBP() {
 
   useEffect(() => {
     let ativo = true;
+    let falhasConsecutivas = 0;
     const atualizarDados = async () => {
       try {
         const ordenados = ordenarFilaBPs(await carregarDados());
         if (!ativo) return;
+        falhasConsecutivas = 0;
         setBps(mesclarCroquiLocal(ordenados));
         setAvisoTempoReal((aviso) =>
           aviso?.titulo === 'Dados reais indisponíveis' ? null : aviso
@@ -93,7 +95,8 @@ export default function DashboardNextBP() {
         );
       } catch (error) {
         console.error('Não foi possível carregar os dados reais dos BPs.', error);
-        if (ativo) {
+        falhasConsecutivas += 1;
+        if (ativo && falhasConsecutivas >= 2) {
           setAvisoTempoReal({
             titulo: 'Dados reais indisponíveis',
             detalhe: 'O JSON local ainda não foi sincronizado ou está indisponível.',

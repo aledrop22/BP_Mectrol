@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Stop'
 
 $taskName = 'Mectrol BP dashboard sync'
-$runner = Join-Path $PSScriptRoot 'run_portal_sync.ps1'
-$taskAction = "powershell.exe -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -File `"$runner`""
+$wrapper = Join-Path $PSScriptRoot 'run_portal_sync_hidden.vbs'
+$taskAction = "wscript.exe //B //Nologo `"$wrapper`""
 
 & schtasks.exe /Create /TN $taskName /SC MINUTE /MO 1 /TR $taskAction /F /IT | Out-Null
 if ($LASTEXITCODE -ne 0) {
