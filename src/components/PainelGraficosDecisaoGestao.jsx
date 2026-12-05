@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { DATA_REFERENCIA_PADRAO } from '../lib/dataReferencia';
 import {
   Calendar,
@@ -18,6 +18,7 @@ import {
   obterEquipeFilial,
 } from '../lib/filaEngine';
 import { formatarDataBR } from '../lib/comparativoExportEngine';
+import { dataBRParaIso } from '../lib/dataReferencia';
 
 /**
  * Gráfico de Pizza / Donut em SVG puro, sucinto e interativo.
@@ -139,8 +140,25 @@ export default function PainelGraficosDecisaoGestao({
   onSelecionarBp = () => {},
   onMudarEtapaBP = () => {},
 }) {
-  // Calendário dos últimos 7 dias (padrão 2026-11-18, cobrindo 12/11 a 18/11)
-  const [dataRefCalendario, setDataRefCalendario] = useState(DATA_REFERENCIA_PADRAO);
+  const dataRefComDados = useMemo(() => {
+    const datas = (bps || [])
+      .map((item) => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(item.dataISO || ''))) {
+          return String(item.dataISO);
+        }
+        return dataBRParaIso(item.chegada);
+      })
+      .filter((data) => /^\d{4}-\d{2}-\d{2}$/.test(data));
+
+    return datas.sort().at(-1) || DATA_REFERENCIA_PADRAO;
+  }, [bps]);
+
+  // Usa a última data real da base para que os últimos 7 dias tenham dados.
+  const [dataRefCalendario, setDataRefCalendario] = useState(dataRefComDados);
+
+  useEffect(() => {
+    setDataRefCalendario(dataRefComDados);
+  }, [dataRefComDados]);
   const [diaSelecionadoIso, setDiaSelecionadoIso] = useState(null);
   // Métrica da Linha sobreposta no gráfico dos 7 dias: 'FUSOS' | 'BPS'
   const [metricaLinha7Dias, setMetricaLinha7Dias] = useState('FUSOS');
