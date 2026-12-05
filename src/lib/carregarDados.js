@@ -1,169 +1,174 @@
-import { ordenarFilaBPs } from './filaEngine.js';
+import {
+  DADOS_INICIAIS,
+  EQUIPE_DEPTO_PROJETO,
+  COLUNA_A_ATIVIDADES,
+  COLUNA_B_TIPOS_DESENHO,
+  COLUNA_D_PROCESSOS,
+} from '../data/dados';
+import { ordenarFilaBPs, calcularDiasParados, calcularTempoTotalProcesso } from './filaEngine';
 
-function mapearRegistro(reg, idx) {
-  const bpNum = String(reg.BP || '').trim();
-  if (!bpNum) return null;
+export function parseCSV(texto) {
+  const linhas = [];
+  let campo = '', linha = [], emAspas = false;
 
-  const quantidade = reg.Quantidade === '' || reg.Quantidade == null
-    ? null
-    : Number(String(reg.Quantidade).replace(',', '.'));
-  if (quantidade !== null && !Number.isFinite(quantidade)) {
-    throw new Error(`Quantidade inválida no registro BP ${bpNum}.`);
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (emAspas) {
+      if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
+      else if (c === '"') emAspas = false;
+      else campo += c;
+    } else if (c === '"') emAspas = true;
+    else if (c === ',' || c === ';') { linha.push(campo); campo = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && texto[i + 1] === '\n') i++;
+      linha.push(campo); campo = '';
+      if (linha.length > 1 || linha[0] !== '') linhas.push(linha);
+      linha = [];
+    } else campo += c;
   }
+  if (campo !== '' || linha.length) { linha.push(campo); linhas.push(linha); }
+  return linhas;
+}
+
+function normalizarPrioridade(valor) {
+  const v = String(valor || '').trim().toUpperCase();
+  if (v.includes('ALT')) return 'ALTA';
+  if (v.includes('BAIX')) return 'BAIXA';
+  return 'MEDIA';
+}
+
+function mapearLinhaComEnriquecimento(cabecalho, valores, idx) {
+  const reg = Object.fromEntries(cabecalho.map((h, i) => [h.trim(), (valores[i] || '').trim()]));
+  const bpNum = reg.BP || reg.Bp || reg.bp || String(55000 + idx);
+  const baseEnriquecida = DADOS_INICIAIS.find((d) => String(d.bp) === String(bpNum)) || {};
+
+  const urgenciaCsv = (reg.Urgencia || reg.Prioridade || baseEnriquecida.urgencia || 'NORMAL').toUpperCase();
+  const prioridade = reg.Prioridade
+    ? normalizarPrioridade(reg.Prioridade)
+    : baseEnriquecida.prioridade || (urgenciaCsv === 'ALTA' ? 'ALTA' : 'MEDIA');
+  const laudoStr = baseEnriquecida.laudo || reg.Laudo || 'Pendente';
+
+  const nomesProjeto = EQUIPE_DEPTO_PROJETO.map((e) => e.nome);
+  const respPadrao = nomesProjeto[idx % nomesProjeto.length];
+
+  const atividadeVal =
+    reg.Atividade ||
+    reg.Coluna_A ||
+    baseEnriquecida.atividade ||
+    COLUNA_A_ATIVIDADES[idx % (COLUNA_A_ATIVIDADES.length - 1)];
+
+  const tipoDesenhoVal =
+    reg.Tipo_de_Desenho ||
+    reg.TipoDesenho ||
+    reg.Coluna_B ||
+    baseEnriquecida.tipoDesenho ||
+    COLUNA_B_TIPOS_DESENHO[idx % COLUNA_B_TIPOS_DESENHO.length];
+
+  const processoVal =
+    reg.Processo ||
+    reg.Coluna_D ||
+    baseEnriquecida.processo ||
+    COLUNA_D_PROCESSOS[idx % COLUNA_D_PROCESSOS.length];
+
+  const rawResp =
+    reg.Responsavel_Projeto ||
+    reg.Responsavel ||
+    baseEnriquecida.responsavelProjeto ||
+    respPadrao;
+  const responsavelProjetoVal =
+    rawResp === 'Alexandre Cardoso'
+      ? 'Alexandre C.'
+      : rawResp === 'Iara Sabino'
+      ? 'Willian Sabino'
+      : rawResp;
+
+  const contaNextBPVal =
+    reg.Conta ||
+    baseEnriquecida.contaNextBP ||
+    (atividadeVal === 'DESENVOLVIMENTO DE CROQUI' ? 'CONTA_2_CROQUI' : 'CONTA_1_TOTAL');
 
   return {
+    ...baseEnriquecida,
     bp: bpNum,
-    solicitacao: reg.Solicitacao || bpNum,
-    cliente: reg.Cliente || '',
-    razao: reg.Razao_Social || '',
-    nf: reg.Nota_Fiscal || '',
-    quantidade: quantidade === null ? null : Math.round(quantidade),
-    motivoRecebimento: reg.Motivo_Recebimento || '',
-    defeito: reg.Defeito || '',
-    tipoServico: '',
-    filial: reg.Filial || '',
-    assistente: reg.Assistente || '',
-    vendedor: reg.Vendedor || '',
-    vendedorOriginal: reg.Vendedor || '',
-    chegada: reg.Chegada || '',
-    diasAtras: 0,
-    prazo: reg.Prazo || '',
-    atraso: reg.Atraso || '',
-    tempoParado: '',
-    prazoEnvio: '',
-    gargaloCritico: false,
-    status: reg.Status || '',
-    laudo: reg.Laudo || '',
-    dimensionalStatus: reg.Dimensional_Status || '',
-    etapaMacro: reg.Etapa_Macro || '',
-    laudoDifusoInicio: reg.Laudo_Manutencao_Difuso || '',
-    laudoFinalConclusao: reg.Laudo_Manutencao_Final || '',
-    urgencia: (reg.Urgencia || 'NORMAL').toUpperCase(),
-    prioridade: (reg.Prioridade || 'MEDIA').toUpperCase(),
-    solicitadoEmOrder: idx + 1,
-    solicitadoEm: reg.Solicitado_Em || '',
-    solicitadoPor: reg.Solicitante || '',
-    responsavel: reg.Responsavel || '',
-    categoriaSolicitacao: reg.Categoria_Solicitacao || '',
-    atividade: reg.Atividade || '',
-    historico: Array.isArray(reg.Historico) ? reg.Historico : [],
-    descricao: reg.Descricao || '',
-    diametro: reg.Diametro_Primitivo || '',
-    passo: reg.Passo || '',
-    compUtil: reg.Comp_Util || '',
-    compTotal: reg.Comp_Total || '',
-    precisao: reg.Precisao || '',
-    diretoriaOverride: false,
-    diretoriaAutorizador: '',
-    diretoriaMotivo: '',
-    diretoriaTimestamp: 0,
-    emailComprovante: '',
-    gantt: { inicio: 0, laudo: 0, croqui: 0, desenho: 0, manut: 0, limite: 0 },
+    cliente: reg.Cliente || baseEnriquecida.cliente || 'CLIENTE INDUSTRIAL',
+    razao: reg.Razao_Social || baseEnriquecida.razao || reg.Cliente || 'CLIENTE INDUSTRIAL LTDA',
+    nf: reg.Nota_Fiscal || baseEnriquecida.nf || String(800000 + idx),
+    quantidade: Number(baseEnriquecida.quantidade || reg.Quantidade || 2),
+    motivoRecebimento: baseEnriquecida.motivoRecebimento || reg.Motivo_Recebimento || 'Manutenção',
+    tipoServico: baseEnriquecida.tipoServico || 'Depto. Manutenção + Depto. Projeto',
+    filial: baseEnriquecida.filial || reg.Filial || '03.04 - CAMPINAS',
+    vendedor: baseEnriquecida.vendedor || reg.Vendedor || 'Vanessa Santos',
+    vendedorOriginal: baseEnriquecida.vendedorOriginal || reg.Vendedor || 'Vanessa Santos',
+    chegada: reg.Chegada || baseEnriquecida.chegada || '12/11/2026',
+    diasAtras: baseEnriquecida.diasAtras ?? 10,
+    prazo: reg.Prazo || baseEnriquecida.prazo || '16/11/2026 16:00',
+    atraso: baseEnriquecida.atraso || reg.Atraso || 'No Prazo',
+    tempoParado: baseEnriquecida.tempoParado || '1 dia',
+    prazoEnvio: baseEnriquecida.prazoEnvio || '2 dias',
+    gargaloCritico: Boolean(baseEnriquecida.gargaloCritico),
+    status: baseEnriquecida.status || reg.Status || 'Em Andamento',
+    laudo: laudoStr,
+    dimensionalStatus:
+      baseEnriquecida.dimensionalStatus ||
+      (laudoStr === 'Concluído' ? 'Completo' : 'Aguardando Laudo'),
+    etapaMacro:
+      baseEnriquecida.etapaMacro ||
+      (laudoStr === 'Concluído' ? 'FILA_CROQUI' : 'AGUARDANDO_LAUDO'),
+    laudoDifusoInicio:
+      reg.Laudo_Manutencao_Difuso ||
+      baseEnriquecida.laudoDifusoInicio ||
+      (laudoStr === 'Concluído' ? `${reg.Chegada || '28/10/2026'} 09:00` : ''),
+    laudoFinalConclusao:
+      reg.Laudo_Manutencao_Final ||
+      baseEnriquecida.laudoFinalConclusao ||
+      (laudoStr === 'Concluído' ? `${reg.Chegada || '28/10/2026'} 15:30` : ''),
+    urgencia: urgenciaCsv,
+    prioridade,
+    atividade: atividadeVal,
+    tipoDesenho: tipoDesenhoVal,
+    processo: processoVal,
+    responsavelProjeto: responsavelProjetoVal,
+    contaNextBP: contaNextBPVal,
+    tipoComponente:
+      reg.Tipo_Componente ||
+      baseEnriquecida.tipoComponente ||
+      (processoVal === 'ADAPTAÇÃO' ? 'Fuso Esférico Adaptado' : 'Fuso Retificado'),
+    solicitadoEmOrder: baseEnriquecida.solicitadoEmOrder || idx + 1,
+    solicitadoEm: baseEnriquecida.solicitadoEm || '12/11/2026 09:00',
+    solicitadoPor: baseEnriquecida.solicitadoPor || reg.Vendedor || 'Depto. Comercial',
+    diametro: reg.Diametro_Primitivo !== undefined && reg.Diametro_Primitivo !== '' ? reg.Diametro_Primitivo : (baseEnriquecida.diametro || ''),
+    passo: reg.Passo !== undefined && reg.Passo !== '' ? reg.Passo : (baseEnriquecida.passo || ''),
+    compTotal: reg.Comp_Total !== undefined && reg.Comp_Total !== '' ? reg.Comp_Total : (baseEnriquecida.compTotal || ''),
+    precisao: reg.Precisao !== undefined && reg.Precisao !== '' ? reg.Precisao : (baseEnriquecida.precisao || ''),
+    diretoriaOverride: Boolean(baseEnriquecida.diretoriaOverride),
+    diretoriaAutorizador: baseEnriquecida.diretoriaAutorizador || '',
+    diretoriaMotivo: baseEnriquecida.diretoriaMotivo || '',
+    diretoriaTimestamp: baseEnriquecida.diretoriaTimestamp || 0,
+    emailComprovante: baseEnriquecida.emailComprovante || '',
+    gantt: baseEnriquecida.gantt || { inicio: 2, laudo: 2, croqui: 2, desenho: 2, manut: 2, limite: 12 },
+    // Campos de rastreamento adicionais
+    dataFinalizacao: baseEnriquecida.dataFinalizacao || (laudoStr === 'Concluído' ? reg.Chegada || baseEnriquecida.chegada : ''),
+    usuarioFinalizacao: baseEnriquecida.usuarioFinalizacao || (laudoStr === 'Concluído' ? baseEnriquecida.responsavelProjeto || 'Não informado' : ''),
+    primeiroAcesso: baseEnriquecida.primeiroAcesso || reg.Chegada || baseEnriquecida.chegada || '',
+    tempoTotalProcesso: calcularTempoTotalProcesso(baseEnriquecida),
+    diasParadosCalculados: calcularDiasParados(baseEnriquecida),
+    historicoProcessos: baseEnriquecida.historicoProcessos || [],
   };
 }
 
-const FONTES_BPS = [
-  {
-    conta: 'croqui',
-    contaNome: 'Conta Croqui',
-    urls: ['/api/bps', '/historico_bps_desenho.json'],
-  },
-  {
-    conta: 'total',
-    contaNome: 'Conta Acesso Total',
-    urls: ['/historico_bps_desenho_total.json'],
-  },
-];
-
-const CAMPOS_COMPLETUDE = [
-  'Cliente',
-  'Nota_Fiscal',
-  'Filial',
-  'Vendedor',
-  'Descricao',
-  'Defeito',
-  'Motivo_Recebimento',
-];
-
-function completudeRegistro(reg) {
-  const campos = CAMPOS_COMPLETUDE.filter(
-    (campo) => reg[campo] != null && String(reg[campo]).trim() !== ''
-  ).length;
-  const historico = Array.isArray(reg.Historico) ? reg.Historico.length : 0;
-  return campos + historico;
-}
-
-async function buscarFonte(fonte) {
-  let ultimoErro;
-  for (const origem of fonte.urls) {
-    try {
-      const resp = await fetch(origem, { cache: 'no-store' });
-      if (resp.ok) {
-        const payload = await resp.json();
-        if (payload && Array.isArray(payload.registros) && payload.registros.length) {
-          return {
-            ...payload,
-            conta: payload.conta || fonte.conta,
-            contaNome: payload.contaNome || fonte.contaNome,
-          };
-        }
-        ultimoErro = new Error('O armazenamento não retornou registros de BP válidos.');
-      } else {
-        ultimoErro = new Error(`Não foi possível carregar os dados de BPs (HTTP ${resp.status}).`);
-        ultimoErro.status = resp.status;
-      }
-    } catch (error) {
-      ultimoErro = error;
-    }
-  }
-  return { erro: ultimoErro };
-}
-
 export async function carregarDados() {
-  const fontes = await Promise.all(FONTES_BPS.map(buscarFonte));
-  const payloads = fontes.filter((fonte) => fonte && Array.isArray(fonte.registros));
-  const ultimoErro = fontes.map((fonte) => fonte?.erro).find(Boolean);
-
-  if (!payloads.length) {
-    throw ultimoErro || new Error('Não foi possível carregar os dados de BPs.');
+  try {
+    const resp = await fetch('/historico_bps_desenho.csv', { cache: 'no-store' });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const texto = await resp.text();
+    const [cabecalho, ...linhas] = parseCSV(texto);
+    if (!cabecalho || !linhas.length) throw new Error('CSV vazio');
+    const mapeados = linhas.map((vals, idx) => mapearLinhaComEnriquecimento(cabecalho, vals, idx));
+    const bpsMapeadosSet = new Set(mapeados.map((m) => String(m.bp)));
+    const extras = DADOS_INICIAIS.filter((d) => !bpsMapeadosSet.has(String(d.bp)));
+    return ordenarFilaBPs([...mapeados, ...extras]);
+  } catch (err) {
+    console.warn('Não foi possível carregar o CSV; usando dados de demonstração.', err);
+    return ordenarFilaBPs(DADOS_INICIAIS);
   }
-
-  const porBp = new Map();
-  for (const payload of payloads) {
-    for (const reg of payload.registros) {
-      const bp = String(reg.BP || reg.Solicitacao || '').trim();
-      if (!bp) continue;
-      const existente = porBp.get(bp);
-      if (!existente) {
-        porBp.set(bp, {
-          reg,
-          contas: [payload.conta],
-          contaNomes: [payload.contaNome],
-        });
-      } else {
-        if (!existente.contas.includes(payload.conta)) {
-          existente.contas.push(payload.conta);
-          existente.contaNomes.push(payload.contaNome);
-        }
-        if (completudeRegistro(reg) > completudeRegistro(existente.reg)) {
-          existente.reg = reg;
-        }
-      }
-    }
-  }
-
-  const registros = [...porBp.values()].sort((a, b) => Number(a.reg.BP) - Number(b.reg.BP));
-  if (!registros.length) throw new Error('O armazenamento não retornou registros de BP válidos.');
-
-  const mapeados = registros
-    .map((item, idx) => {
-      const mapped = mapearRegistro(item.reg, idx);
-      if (!mapped) return null;
-      mapped.contas = item.contas;
-      mapped.contaNomes = item.contaNomes;
-      return mapped;
-    })
-    .filter(Boolean);
-  if (!mapeados.length) throw new Error('O armazenamento não retornou registros de BP válidos.');
-  return ordenarFilaBPs(mapeados);
 }

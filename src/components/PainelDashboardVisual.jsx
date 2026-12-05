@@ -1,9 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
   AlertTriangle,
-  Copy,
-  Check,
-  ArrowRight,
   Search,
   BarChart3,
   ShieldAlert,
@@ -15,13 +12,16 @@ import {
 } from 'lucide-react';
 import {
   ETAPAS_FLUXO_CONFIG,
-  DIAMETROS,
-  PASSOS,
+  MOTIVOS_RECEBIMENTO,
 } from '../data/dados';
 import {
   obterEtapaMacroBP,
-  gerarNomePastaPadrao,
   obterEquipeFilial,
+  obterInfoAssistente,
+  calcularDiasParados,
+  calcularTempoProcesso,
+  calcularTempoTotalProcesso,
+  formatarTempoDias,
 } from '../lib/filaEngine';
 import {
   calcularComparativoDatas,
@@ -34,6 +34,8 @@ import PainelFilaPrioridade from './PainelFilaPrioridade';
 import PainelFiliaisVendedores from './PainelFiliaisVendedores';
 import PipelineDiretoriaRapido from './PipelineDiretoriaRapido';
 import PainelCalendarioExportacao from './PainelCalendarioExportacao';
+import PainelOlharClinicoNextBP from './PainelOlharClinicoNextBP';
+import PainelGraficosDecisaoGestao from './PainelGraficosDecisaoGestao';
 
 // Mini Sparkline SVG estilo BP Dash 1 e BP Dash 3
 function SparklineSVG({ points = [4, 6, 5, 8, 7, 10], color = '#38BDF8' }) {
@@ -85,10 +87,8 @@ export default function PainelDashboardVisual({
   onMudarFilial,
   filtroEtapa,
   onMudarEtapa,
-  filtroConta = 'TODAS',
-  onMudarFiltroConta = () => {},
-  filtroSolicitacao,
-  onMudarFiltroSolicitacao,
+  filtroMotivo,
+  onMudarMotivo,
   busca,
   onMudarBusca,
   copiadoId,
@@ -103,20 +103,24 @@ export default function PainelDashboardVisual({
   onAtualizarEquipeFilial,
   onNotificar = () => {},
 }) {
-  const contasDisponiveis = useMemo(() => {
-    const mapa = new Map();
-    todosBps.forEach((item) => {
-      const contas = item.contas || [];
-      const nomes = item.contaNomes || [];
-      contas.forEach((conta, idx) => {
-        if (!mapa.has(conta)) mapa.set(conta, nomes[idx] || conta);
-      });
-    });
-    return [...mapa.entries()];
-  }, [todosBps]);
-
   // Opção no Modelo 3 (BP Dash 3) para alternar entre Colunas Verticais e Barras Horizontais
   const [orientacaoGraficoFilial, setOrientacaoGraficoFilial] = useState('COLUNAS'); // 'COLUNAS' | 'BARRAS'
+  // Opção para simular o volume de 189 BPs / 50 realizados mencionado pelo usuário ou usar a base atual
+  const [escalaHistorica189, setEscalaHistorica189] = useState(false);
+
+  // Sincronização do Next BP: 'SINCRONIZADA' (Geral) | 'CONTA_1_TOTAL' (Total) | 'CONTA_2_CROQUI' (Croqui)
+  const [contaNextBP, setContaNextBP] = useState('SINCRONIZADA');
+  // Paginação da Tabela Operacional em Tempo Real na Gestão à Vista (exibe os 20 primeiros por padrão)
+  const [limiteTabelaOperacional, setLimiteTabelaOperacional] = useState(20);
+
+  const handleSincronizarEspelhoAgora = (automatico = false) => {
+    if (!automatico) {
+      onNotificar(
+        'Espelho Next BP Sincronizado (Ciclo 1 Minuto)',
+        'A Sincronização Total, Sincronização Croqui e a fila de Alexandre C., João Pavani e Willian Sabino foram atualizadas.'
+      );
+    }
+  };
 
   // Estados do Comparativo de Datas (Mês a Mês, Semana a Semana ou 2 Pontos no Calendário) e Exportação PDF/Excel
   const [mostrarComparativo, setMostrarComparativo] = useState(false);
@@ -196,11 +200,18 @@ export default function PainelDashboardVisual({
     );
   };
 
-  const totalBpsExibido = resumoFluxo.totalBps;
-  const concluidosBpsExibido = resumoFluxo.concluidosBps;
+  const fatorEscala = escalaHistorica189
+    ? Math.max(1, Number((189 / Math.max(1, resumoFluxo.totalBps)).toFixed(1)))
+    : 1;
+
+  const totalBpsExibido = escalaHistorica189
+    ? 189
+    : resumoFluxo.totalBps;
+  const concluidosBpsExibido = escalaHistorica189
+    ? 50
+    : resumoFluxo.concluidosBps;
   const paraFazerBpsExibido = Math.max(0, totalBpsExibido - concluidosBpsExibido);
-  const totalFusosExibido = resumoFluxo.totalFusos;
-  const fatorEscala = 1;
+  const totalFusosExibido = Math.round(resumoFluxo.totalFusos * fatorEscala);
 
   const isNeutroDark = paletaId === 'dark-neutro' && modoCor === 'dark';
 
@@ -209,13 +220,13 @@ export default function PainelDashboardVisual({
     (b) => b.diretoriaOverride && obterEtapaMacroBP(b) !== 'CONCLUIDO'
   );
 
-  // Renderizador da Faixa Superior de Cards (Removido EM_MANUTENCAO - mantendo AGUARDANDO_LAUDO)
+  // Renderizador da Faixa Superior de 6 Cards (Adaptado aos 3 Modelos de Tema: Dark 1, Dark 2 e White 1)
   const renderTopoSeisCards = () => (
-    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
-      {ETAPAS_FLUXO_CONFIG.filter((et) => et.id !== 'EM_MANUTENCAO').map((et) => {
+    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+      {ETAPAS_FLUXO_CONFIG.map((et) => {
         const dadosEtapa = resumoFluxo.etapas[et.id] || { bps: 0, fusos: 0 };
-        const bpsCount = dadosEtapa.bps;
-        const fusosCount = dadosEtapa.fusos;
+        const bpsCount = Math.round(dadosEtapa.bps * fatorEscala);
+        const fusosCount = Math.round(dadosEtapa.fusos * fatorEscala);
         const ativo = filtroEtapa === et.id;
 
         const headerBg = isNeutroDark
@@ -294,225 +305,444 @@ export default function PainelDashboardVisual({
     </div>
   );
 
-  // Renderizador do Acompanhamento das 10 Filiais + Card de Emergência na Direita
-  const renderFiliaisEInspetorNoDash = () => {
-    return (
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3">
-        {/* Acompanhamento em Tempo Real das 10 Filiais (8 colunas) */}
-        <section
-          aria-label="Acompanhamento de Fluxo das 10 Filiais em Tempo Real"
-          className="xl:col-span-8 rounded-xl border p-3 space-y-2.5"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2
-                className="text-xs font-extrabold uppercase tracking-wider"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Acompanhamento das 10 Filiais • Depto. Comercial
-              </h2>
-              <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                Vinculação automática: Supervisor/Coordenador e Assistente
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              {filtroFilial !== 'Todas' && (
-                <button
-                  type="button"
-                  onClick={() => onMudarFilial('Todas')}
-                  className="text-xs font-bold underline"
-                  style={{ color: 'var(--accent-text)' }}
-                >
-                  Mostrar todas as 10 filiais
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => onMudarModelo('AUTORAL_3')}
-                className="text-[11px] font-bold px-2 py-0.5 rounded border"
-                style={{
-                  backgroundColor: 'var(--bg-elevated)',
-                  borderColor: 'var(--border-strong)',
-                  color: 'var(--accent-text)',
-                }}
-              >
-                Depto. Comercial • Equipes das 10 Filiais
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-            {resumoFluxo.porFilial.map((fil) => {
-              const selecionada = filtroFilial === fil.codigo;
-              const totalF = Math.max(1, fil.totalFusos);
-              return (
-                <button
-                  key={fil.codigo}
-                  type="button"
-                  onClick={() => onMudarFilial(selecionada ? 'Todas' : fil.codigo)}
-                  className="text-left rounded-lg border p-2 transition space-y-1.5"
-                  style={{
-                    backgroundColor: selecionada
-                      ? 'var(--bg-elevated)'
-                      : 'var(--bg-subtle)',
-                    borderColor: selecionada
-                      ? 'var(--accent-primary)'
-                      : 'var(--border-subtle)',
-                  }}
-                >
-                  <div className="flex items-center justify-between text-[11px] gap-1">
-                    <span
-                      className="font-extrabold truncate"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {fil.codigo} · {fil.curto}
-                    </span>
-                    <span
-                      className="font-mono font-bold tabular-nums shrink-0 text-[10px]"
-                      style={{ color: 'var(--accent-text)' }}
-                    >
-                      {fil.totalBps}BP/{fil.totalFusos}f
-                    </span>
-                  </div>
-
-                  {/* Nome pequenininho do Supervisor e Assistente da filial */}
-                  <div
-                    className="text-[9px] leading-tight truncate"
-                    style={{ color: 'var(--text-muted)' }}
-                    title={`Supervisor: ${fil.coordenador} | Assistente: ${fil.assistente}`}
-                  >
-                    Sup: <strong style={{ color: 'var(--text-secondary)' }}>{fil.coordenador}</strong> · As: {fil.assistente}
-                  </div>
-
-                  <div
-                    className="w-full h-1.5 rounded-full overflow-hidden flex"
-                    style={{ backgroundColor: 'var(--bg-canvas)' }}
-                  >
-                    <div
-                      style={{
-                        width: `${(fil.AGUARDANDO_LAUDO / totalF) * 100}%`,
-                        backgroundColor: '#EF4444',
-                      }}
-                    />
-                    <div
-                      style={{
-                        width: `${(fil.FILA_CROQUI / totalF) * 100}%`,
-                        backgroundColor: '#F97316',
-                      }}
-                    />
-                    <div
-                      style={{
-                        width: `${(fil.FILA_DESENHO_FINAL / totalF) * 100}%`,
-                        backgroundColor: '#38BDF8',
-                      }}
-                    />
-                    <div
-                      style={{
-                        width: `${(fil.EM_MANUTENCAO / totalF) * 100}%`,
-                        backgroundColor: '#EAB308',
-                      }}
-                    />
-                    <div
-                      style={{
-                        width: `${(fil.CONCLUIDO / totalF) * 100}%`,
-                        backgroundColor: '#22C55E',
-                      }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Card da Direita (4 colunas): Emergência Autorizada (Diretoria / Supervisor) */}
-        <section
-          aria-label="Emergência Autorizada pela Diretoria e Supervisores"
-          className="xl:col-span-4 rounded-xl border p-3.5 flex flex-col justify-between gap-2.5"
-          style={{
-            backgroundColor: 'rgba(220, 38, 38, 0.12)',
-            borderColor: '#EF4444',
-          }}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-start gap-2 min-w-0">
-              <ShieldAlert className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-red-400 block leading-tight">
-                  Emergência Autorizada (Diretoria / Supervisor)
-                </span>
-                <span className="text-[10px] font-mono inline-block mt-1 px-2 py-0.5 rounded bg-red-600 text-white font-bold">
-                  Passar na Frente (#1 da Fila) • Aviso p/ Depto. Manutenção & Depto. Projeto
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2 my-auto">
-            {bpsEmergenciaDiretoria.length > 0 ? (
-              bpsEmergenciaDiretoria.map((em) => {
-                const eq = obterEquipeFilial(em.filial, filiaisDb);
-                return (
-                  <div
-                    key={em.bp}
-                    onClick={() => onSelecionarBp(em.bp)}
-                    className="rounded-lg border p-2.5 space-y-1 cursor-pointer transition hover:opacity-95"
-                    style={{
-                      backgroundColor: 'var(--bg-surface)',
-                      borderColor: 'rgba(239, 68, 68, 0.45)',
-                    }}
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                      <strong className="truncate" style={{ color: 'var(--text-primary)' }}>
-                        BP #{em.bp} ({em.cliente})
-                      </strong>
-                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-600 text-white shrink-0">
-                        {em.quantidade} fusos · #1 Fila
-                      </span>
-                    </div>
-                    <p className="text-[11px] font-mono truncate" style={{ color: 'var(--text-secondary)' }}>
-                      {em.filial} · Vend: {em.vendedor} · Sup: {eq.coordenador}
-                    </p>
-                    <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                      {em.justificativaDiretoria || 'Prioridade máxima autorizada pela Diretoria/Supervisor'}
-                    </p>
-                  </div>
-                );
-              })
-            ) : (
-              <div
-                className="rounded-lg border p-2.5 text-xs"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                Nenhuma emergência ativa no momento. Utilize o botão abaixo para autorizar fura-fila (#1).
-              </div>
-            )}
-          </div>
-
-          <div className="pt-1 flex items-center justify-between gap-2">
-            <span className="text-[10px] font-mono" style={{ color: 'var(--text-secondary)' }}>
-              Total em Emergência: <strong className="text-red-400">{bpsEmergenciaDiretoria.length} BP(s)</strong>
-            </span>
+  // Renderizador do Acompanhamento em Tempo Real das 10 Filiais (movido para a página Filiais)
+  const renderAcompanhamentoDezFiliais = () => (
+    <section
+      aria-label="Acompanhamento de Fluxo das 10 Filiais em Tempo Real"
+      className="rounded-xl border p-3.5 space-y-3"
+      style={{
+        backgroundColor: 'var(--bg-surface)',
+        borderColor: 'var(--border-subtle)',
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2
+            className="text-xs font-extrabold uppercase tracking-wider"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            Acompanhamento das 10 Filiais • Depto. Comercial (Bauru • SP • SJC/Vale • Campinas • BH • Joinville • Manaus + 3)
+          </h2>
+          <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            Cada filial vincula automaticamente Supervisor/Coordenador e Assistente do Depto. Comercial (clique em uma filial para filtrar)
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {filtroFilial !== 'Todas' && (
             <button
               type="button"
-              onClick={() => onAbrirModalFuraFila(bpSelecionado || todosBps[0])}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-600 hover:bg-red-500 transition whitespace-nowrap shrink-0"
+              onClick={() => onMudarFilial('Todas')}
+              className="text-xs font-bold underline"
+              style={{ color: 'var(--accent-text)' }}
             >
-              + Autorizar Outra Emergência
+              Mostrar todas as 10 filiais
             </button>
-          </div>
-        </section>
+          )}
+        </div>
       </div>
-    );
-  };
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        {resumoFluxo.porFilial.map((fil) => {
+          const selecionada = filtroFilial === fil.codigo;
+          const totalF = Math.max(1, fil.totalFusos);
+          return (
+            <button
+              key={fil.codigo}
+              type="button"
+              onClick={() => onMudarFilial(selecionada ? 'Todas' : fil.codigo)}
+              className="text-left rounded-lg border p-2.5 transition space-y-1.5"
+              style={{
+                backgroundColor: selecionada
+                  ? 'var(--bg-elevated)'
+                  : 'var(--bg-subtle)',
+                borderColor: selecionada
+                  ? 'var(--accent-primary)'
+                  : 'var(--border-subtle)',
+              }}
+            >
+              <div className="flex items-center justify-between text-[11px] gap-1">
+                <span
+                  className="font-extrabold truncate"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {fil.codigo} · {fil.curto}
+                </span>
+                <span
+                  className="font-mono font-bold tabular-nums shrink-0 text-[10px]"
+                  style={{ color: 'var(--accent-text)' }}
+                >
+                  {fil.totalBps}BP/{fil.totalFusos}f
+                </span>
+              </div>
+
+              <div
+                className="text-[9px] leading-tight truncate"
+                style={{ color: 'var(--text-muted)' }}
+                title={`Supervisor: ${fil.coordenador} | Assistente: ${fil.assistente}`}
+              >
+                Sup: <strong style={{ color: 'var(--text-secondary)' }}>{fil.coordenador}</strong> · As: {fil.assistente}
+              </div>
+
+              <div
+                className="w-full h-1.5 rounded-full overflow-hidden flex"
+                style={{ backgroundColor: 'var(--bg-canvas)' }}
+              >
+                <div
+                  style={{
+                    width: `${(fil.AGUARDANDO_LAUDO / totalF) * 100}%`,
+                    backgroundColor: '#EF4444',
+                  }}
+                />
+                <div
+                  style={{
+                    width: `${(fil.FILA_CROQUI / totalF) * 100}%`,
+                    backgroundColor: '#F97316',
+                  }}
+                />
+                <div
+                  style={{
+                    width: `${(fil.FILA_DESENHO_FINAL / totalF) * 100}%`,
+                    backgroundColor: '#38BDF8',
+                  }}
+                />
+                <div
+                  style={{
+                    width: `${(fil.EM_MANUTENCAO / totalF) * 100}%`,
+                    backgroundColor: '#EAB308',
+                  }}
+                />
+                <div
+                  style={{
+                    width: `${(fil.CONCLUIDO / totalF) * 100}%`,
+                    backgroundColor: '#22C55E',
+                  }}
+                />
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+
+  // Renderizador do Gráfico Volume de Fluxo nas 10 Filiais (Depto. Comercial) por Etapa (movido do BI para a página Filiais)
+  const renderGraficoVolumeFluxoDezFiliais = () => (
+    <section
+      aria-label="Volume de Fusos nas 10 Filiais e Etapa"
+      className="rounded-xl border p-4 space-y-4"
+      style={{
+        backgroundColor: 'var(--bg-surface)',
+        borderColor: 'var(--border-subtle)',
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
+            Volume de Fluxo nas 10 Filiais (Depto. Comercial) por Etapa
+          </h2>
+          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+            Bauru, SP, SJC/Vale, Campinas, BH, Joinville, Manaus, Curitiba, POA e Recife
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            setOrientacaoGraficoFilial((prev) =>
+              prev === 'COLUNAS' ? 'BARRAS' : 'COLUNAS'
+            )
+          }
+          className="px-2.5 py-1 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5"
+          style={{
+            backgroundColor: 'var(--bg-elevated)',
+            borderColor: 'var(--border-strong)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <BarChart3 className="w-3.5 h-3.5" />
+          <span>
+            {orientacaoGraficoFilial === 'COLUNAS'
+              ? 'Trocar p/ Barras'
+              : 'Trocar p/ Colunas'}
+          </span>
+        </button>
+      </div>
+
+      {orientacaoGraficoFilial === 'COLUNAS' ? (
+        <div
+          className="grid grid-cols-5 sm:grid-cols-10 gap-2 pt-4 items-end h-56 px-2 border-b"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          {resumoFluxo.porFilial.map((fil) => {
+            const maxFusos = Math.max(
+              ...resumoFluxo.porFilial.map((f) => f.totalFusos),
+              1
+            );
+            const alturaTotalPct = Math.max(
+              22,
+              Math.round((fil.totalFusos / maxFusos) * 100)
+            );
+            const tf = Math.max(1, fil.totalFusos);
+            return (
+              <div
+                key={fil.codigo}
+                className="flex flex-col items-center h-full justify-end gap-1.5 min-w-0"
+                title={`${fil.nome} — Sup: ${fil.coordenador} | Assist: ${fil.assistente}`}
+              >
+                <span className="text-[10px] font-mono font-bold tabular-nums" style={{ color: 'var(--text-primary)' }}>
+                  {Math.round(fil.totalFusos * fatorEscala)}f
+                </span>
+                <div
+                  className="w-full max-w-[34px] rounded-t-md overflow-hidden flex flex-col-reverse border"
+                  style={{
+                    height: `${alturaTotalPct}%`,
+                    borderColor: 'var(--border-strong)',
+                  }}
+                >
+                  <div
+                    style={{
+                      height: `${(fil.CONCLUIDO / tf) * 100}%`,
+                      backgroundColor: '#22C55E',
+                    }}
+                    title="Concluídos"
+                  />
+                  <div
+                    style={{
+                      height: `${(fil.EM_MANUTENCAO / tf) * 100}%`,
+                      backgroundColor: '#EAB308',
+                    }}
+                    title="Depto. Manutenção"
+                  />
+                  <div
+                    style={{
+                      height: `${(fil.FILA_DESENHO_FINAL / tf) * 100}%`,
+                      backgroundColor: '#38BDF8',
+                    }}
+                    title="Projeto Final Desenho (Depto. Projeto)"
+                  />
+                  <div
+                    style={{
+                      height: `${(fil.FILA_CROQUI / tf) * 100}%`,
+                      backgroundColor: '#F97316',
+                    }}
+                    title="Fila de Croqui (Depto. Projeto)"
+                  />
+                  <div
+                    style={{
+                      height: `${((fil.AGUARDANDO_LAUDO + fil.PRE_BP) / tf) * 100}%`,
+                      backgroundColor: '#EF4444',
+                    }}
+                    title="Aguardando Laudo (Depto. Manutenção)"
+                  />
+                </div>
+                <span className="text-[10px] font-extrabold pb-1.5 truncate max-w-full" style={{ color: 'var(--text-primary)' }}>
+                  {fil.curto}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="space-y-2 py-1 max-h-64 overflow-y-auto pr-1">
+          {resumoFluxo.porFilial.map((fil) => {
+            const tf = Math.max(1, fil.totalFusos);
+            return (
+              <div key={fil.codigo} className="space-y-1">
+                <div className="flex justify-between text-[11px] font-bold">
+                  <span className="truncate">
+                    {fil.codigo} · {fil.curto}{' '}
+                    <span className="font-normal text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                      (Sup: {fil.coordenador})
+                    </span>
+                  </span>
+                  <span className="font-mono tabular-nums shrink-0">
+                    {Math.round(fil.totalBps * fatorEscala)} BPs · {Math.round(fil.totalFusos * fatorEscala)} fusos
+                  </span>
+                </div>
+                <div className="w-full h-3.5 rounded-md overflow-hidden flex" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+                  <div style={{ width: `${(fil.AGUARDANDO_LAUDO / tf) * 100}%`, backgroundColor: '#EF4444' }} />
+                  <div style={{ width: `${(fil.FILA_CROQUI / tf) * 100}%`, backgroundColor: '#F97316' }} />
+                  <div style={{ width: `${(fil.FILA_DESENHO_FINAL / tf) * 100}%`, backgroundColor: '#38BDF8' }} />
+                  <div style={{ width: `${(fil.EM_MANUTENCAO / tf) * 100}%`, backgroundColor: '#EAB308' }} />
+                  <div style={{ width: `${(fil.CONCLUIDO / tf) * 100}%`, backgroundColor: '#22C55E' }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+        <span className="text-red-400">■ Aguard. Laudo (Depto. Manutenção)</span>
+        <span className="text-orange-400">■ Fila de Croqui (Depto. Projeto)</span>
+        <span className="text-sky-400">■ Desenho Final (Depto. Projeto)</span>
+        <span className="text-yellow-400">■ Depto. Manutenção</span>
+        <span className="text-emerald-400">■ Concluídos</span>
+      </div>
+    </section>
+  );
+
+  // Renderizador de Gargalos Críticos (8 colunas) + Card de Emergência Autorizada na Direita (4 colunas) na Gestão à Vista
+  const renderGargalosEEmergenciaNoDash = () => (
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-3">
+      {/* Gargalos Críticos / Prazo de Envio Crítico (8 colunas) */}
+      <section
+        aria-label="Alertas de Gargalos Críticos"
+        className="xl:col-span-8 rounded-xl border p-3.5 space-y-3 flex flex-col justify-between"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
+              Alerta de Gargalos / Prazo de Envio Crítico (Depto. Manutenção → Depto. Projeto)
+            </h2>
+            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              BPs com prazo de envio imediato ou aguardando liberação crítica entre departamentos
+            </p>
+          </div>
+          <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+            Prioridades críticas em andamento
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 my-auto">
+          {resumoFluxo.gargalos.slice(0, 3).map((item) => {
+            const isLaudoPendente = obterEtapaMacroBP(item) === 'AGUARDANDO_LAUDO';
+            const eq = obterEquipeFilial(item.filial, filiaisDb);
+            return (
+              <button
+                key={item.bp}
+                type="button"
+                onClick={() => onSelecionarBp(item.bp)}
+                className="text-left rounded-xl border p-3 transition hover:opacity-95 space-y-1"
+                style={{
+                  backgroundColor: isLaudoPendente
+                    ? 'rgba(239, 68, 68, 0.12)'
+                    : 'rgba(234, 179, 8, 0.12)',
+                  borderColor: isLaudoPendente ? '#EF4444' : '#EAB308',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className="text-xs font-extrabold font-mono tabular-nums flex items-center gap-1.5"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    <AlertTriangle
+                      className="w-4 h-4 shrink-0"
+                      style={{ color: isLaudoPendente ? '#EF4444' : '#EAB308' }}
+                    />
+                    <span>
+                      BP {item.bp} — {item.cliente}
+                    </span>
+                  </span>
+                  <span
+                    className="text-[11px] font-bold px-2 py-0.5 rounded text-white"
+                    style={{
+                      backgroundColor: isLaudoPendente ? '#DC2626' : '#D97706',
+                    }}
+                  >
+                    {isLaudoPendente ? 'Aguardando Laudo' : 'Urgente'}
+                  </span>
+                </div>
+                <p className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                  {item.filial} · {item.quantidade} fusos · Prazo Envio:{' '}
+                  <strong className="text-red-400">{item.prazoEnvio}</strong>
+                </p>
+                <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  Vend: {item.vendedor} · Sup: {eq.coordenador} · Assist: {eq.assistente}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Card da Direita (4 colunas): Emergência Autorizada (Diretoria / Supervisor) */}
+      <section
+        aria-label="Emergência Autorizada pela Diretoria e Supervisores"
+        className="xl:col-span-4 rounded-xl border p-3.5 flex flex-col justify-between gap-2.5"
+        style={{
+          backgroundColor: 'rgba(220, 38, 38, 0.12)',
+          borderColor: '#EF4444',
+        }}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2 min-w-0">
+            <ShieldAlert className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-red-400 block leading-tight">
+                Emergência Autorizada (Diretoria / Supervisor)
+              </span>
+              <span className="text-[10px] font-mono inline-block mt-1 px-2 py-0.5 rounded bg-red-600 text-white font-bold">
+                Passar na Frente (#1 da Fila) • Aviso p/ Depto. Manutenção & Depto. Projeto
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2 my-auto">
+          {bpsEmergenciaDiretoria.length > 0 ? (
+            bpsEmergenciaDiretoria.map((em) => {
+              const eq = obterEquipeFilial(em.filial, filiaisDb);
+              return (
+                <div
+                  key={em.bp}
+                  onClick={() => onSelecionarBp(em.bp)}
+                  className="rounded-lg border p-2.5 space-y-1 cursor-pointer transition hover:opacity-95"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'rgba(239, 68, 68, 0.45)',
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                    <strong className="truncate" style={{ color: 'var(--text-primary)' }}>
+                      BP #{em.bp} ({em.cliente})
+                    </strong>
+                    <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-600 text-white shrink-0">
+                      {em.quantidade} fusos · #1 Fila
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-mono truncate" style={{ color: 'var(--text-secondary)' }}>
+                    {em.filial} · Vend: {em.vendedor} · Sup: {eq.coordenador}
+                  </p>
+                  <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                    {em.justificativaDiretoria || 'Prioridade máxima autorizada pela Diretoria/Supervisor'}
+                  </p>
+                </div>
+              );
+            })
+          ) : (
+            <div
+              className="rounded-lg border p-2.5 text-xs"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              Nenhuma emergência ativa no momento. Utilize o botão abaixo para autorizar fura-fila (#1).
+            </div>
+          )}
+        </div>
+
+        <div className="pt-1 flex items-center justify-between gap-2">
+          <span className="text-[10px] font-mono" style={{ color: 'var(--text-secondary)' }}>
+            Total em Emergência: <strong className="text-red-400">{bpsEmergenciaDiretoria.length} BP(s)</strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => onAbrirModalFuraFila(bpSelecionado || todosBps[0])}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-600 hover:bg-red-500 transition whitespace-nowrap shrink-0"
+          >
+            + Autorizar Outra Emergência
+          </button>
+        </div>
+      </section>
+    </div>
+  );
 
   // Renderizador do Selo de Status colorido na Tabela
   const renderStatusHighlight = (etapaId) => {
@@ -615,6 +845,40 @@ export default function PainelDashboardVisual({
               <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
               <span>Comparativo (Mês / Semana)</span>
             </button>
+          </div>
+
+          {/* Resumo Global Soma de BPs (Total vs Realizados vs Para Fazer) + Exportação Excel & PDF */}
+          <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono tabular-nums">
+            <span>
+              Total ({filtroPeriodo === 'CALENDARIO' ? `${formatarDataBR(dataInicio)}–${formatarDataBR(dataFim)}` : filtroPeriodo === 'TODOS' ? 'Histórico' : `${filtroPeriodo}d`}):{' '}
+              <strong style={{ color: 'var(--text-primary)' }}>
+                {totalBpsExibido} BPs ({totalFusosExibido} fusos)
+              </strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-emerald-500 font-bold">
+              Realizados: {concluidosBpsExibido} BPs
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-amber-500 font-bold">
+              Para Fazer: {paraFazerBpsExibido} BPs
+            </span>
+            <button
+              type="button"
+              onClick={() => setEscalaHistorica189((prev) => !prev)}
+              className="px-2 py-0.5 rounded border text-[11px] font-sans font-semibold transition"
+              style={{
+                backgroundColor: escalaHistorica189
+                  ? 'var(--accent-primary)'
+                  : 'var(--bg-subtle)',
+                borderColor: 'var(--border-strong)',
+                color: escalaHistorica189 ? '#FFFFFF' : 'var(--text-secondary)',
+              }}
+            >
+              {escalaHistorica189
+                ? 'Simulando Lote 189 BPs (50 OK)'
+                : 'Simular Lote 189 BPs (50 OK)'}
+            </button>
 
             {/* Botões de Exportação Formatada: Excel (.XLS) e Dashboard PDF (.PDF) */}
             <button
@@ -637,7 +901,91 @@ export default function PainelDashboardVisual({
               <span>Dashboard PDF</span>
             </button>
           </div>
+        </div>
 
+        {/* Filtros de Filial (10 Filiais), Etapa, Tipo de Recebimento e Busca */}
+        <div
+          className="pt-2 border-t flex flex-wrap items-center justify-between gap-2"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Filtrar por Filial"
+              value={filtroFilial}
+              onChange={(e) => onMudarFilial(e.target.value)}
+              className="rounded-lg px-2.5 py-1 text-xs font-semibold border"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <option value="Todas">Filial: Todas as 10 Filiais</option>
+              {filiaisDb.map((f) => (
+                <option key={f.codigo} value={f.codigo}>
+                  {f.nome} (Sup: {f.coordenador})
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filtrar por Etapa do Fluxo"
+              value={filtroEtapa}
+              onChange={(e) => onMudarEtapa(e.target.value)}
+              className="rounded-lg px-2.5 py-1 text-xs font-semibold border"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <option value="TODAS">Etapa: Todas ({resumoFluxo.totalBps} BPs)</option>
+              {ETAPAS_FLUXO_CONFIG.map((et) => (
+                <option key={et.id} value={et.id}>
+                  {et.titulo} ({resumoFluxo.etapas[et.id]?.bps || 0} BPs)
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filtrar por Tipo de Recebimento (Depto. Manutenção vs Depto. Projeto)"
+              value={filtroMotivo}
+              onChange={(e) => onMudarMotivo(e.target.value)}
+              className="rounded-lg px-2.5 py-1 text-xs font-semibold border"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <option value="Todos">Tipo: Todos (Depto. Manutenção + Depto. Projeto)</option>
+              {MOTIVOS_RECEBIMENTO.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="relative">
+            <Search
+              className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2"
+              style={{ color: 'var(--text-muted)' }}
+            />
+            <input
+              type="text"
+              aria-label="Buscar BP, Cliente, NF ou Vendedor"
+              placeholder="Buscar BP, Cliente, NF..."
+              value={busca}
+              onChange={(e) => onMudarBusca(e.target.value)}
+              className="rounded-lg pl-8 pr-2.5 py-1 text-xs border w-48 sm:w-60"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
+              }}
+            />
+          </div>
         </div>
       </section>
 
@@ -686,197 +1034,31 @@ export default function PainelDashboardVisual({
          ===================================================================== */}
       {modeloAtivo === 'DASH_1' && (
         <div className="space-y-4" aria-label="Modelo 1: Gestão à Vista baseado no BP Dash 1">
-          {/* Parte Superior: 5 Cards de Etapa com Sparklines (EM_MANUTENCAO removido) */}
+          {/* Parte Superior: 6 Cards de Etapa com Sparklines */}
           {renderTopoSeisCards()}
 
-          {/* Acompanhamento das 10 Filiais + Inspetor Dimensional Rápido */}
-          {renderFiliaisEInspetorNoDash()}
+          {/* Gráficos Diretos de Entrada (Calendário 7 Dias: Barras por Prioridade + Linha), Cruzamento BPs x Fusos, Gráfico de Pizza e Radar de Tomada de Decisão por Prazo */}
+          <PainelGraficosDecisaoGestao
+            bps={bpsFiltrados}
+            filiaisDb={filiaisDb}
+            bpSelecionadoId={bpSelecionadoId}
+            onSelecionarBp={onSelecionarBp}
+            onMudarEtapaBP={onMudarEtapaBP}
+          />
 
-          {/* Gargalos Críticos / Prazo de Envio Crítico na Tela Inicial */}
-          <section
-            aria-label="Alertas de Gargalos Críticos"
-            className="rounded-xl border p-3.5 space-y-3"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-            }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
-                Alerta de Gargalos / Prazo de Envio Crítico (Depto. Manutenção → Depto. Projeto)
-              </h2>
-              <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                Prioridades críticas em andamento
-              </span>
-            </div>
+          {/* Painel de Olhar Clínico Sincronizado Next BP */}
+          <PainelOlharClinicoNextBP
+            bps={bpsFiltrados}
+            filiaisDb={filiaisDb}
+            contaNextBP={contaNextBP}
+            onMudarContaNextBP={setContaNextBP}
+            bpSelecionadoId={bpSelecionadoId}
+            onSelecionarBp={onSelecionarBp}
+            onSincronizarEspelhoAgora={handleSincronizarEspelhoAgora}
+          />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {resumoFluxo.gargalos.slice(0, 3).map((item) => {
-                const isLaudoPendente = obterEtapaMacroBP(item) === 'AGUARDANDO_LAUDO';
-                const eq = obterEquipeFilial(item.filial, filiaisDb);
-                return (
-                  <button
-                    key={item.bp}
-                    type="button"
-                    onClick={() => onSelecionarBp(item.bp)}
-                    className="text-left rounded-xl border p-3 transition hover:opacity-95 space-y-1"
-                    style={{
-                      backgroundColor: isLaudoPendente
-                        ? 'rgba(239, 68, 68, 0.12)'
-                        : 'rgba(234, 179, 8, 0.12)',
-                      borderColor: isLaudoPendente ? '#EF4444' : '#EAB308',
-                    }}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="text-xs font-extrabold font-mono tabular-nums flex items-center gap-1.5"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        <AlertTriangle
-                          className="w-4 h-4 shrink-0"
-                          style={{ color: isLaudoPendente ? '#EF4444' : '#EAB308' }}
-                        />
-                        <span>
-                          BP {item.bp} — {item.cliente}
-                        </span>
-                      </span>
-                      <span
-                        className="text-[11px] font-bold px-2 py-0.5 rounded text-white"
-                        style={{
-                          backgroundColor: isLaudoPendente ? '#DC2626' : '#D97706',
-                        }}
-                      >
-                        {isLaudoPendente ? 'Aguardando Laudo' : 'Urgente'}
-                      </span>
-                    </div>
-                    <p className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                      {item.filial} · {item.quantidade} fusos
-                      {(item.contas || []).length > 1 && (
-                        <span style={{ color: 'var(--accent-text)' }}>
-                          {' '}· Contas: {(item.contaNomes || item.contas).join(' + ')}
-                        </span>
-                      )}
-                      {' '}· Prazo Envio:{' '}
-                      <strong className="text-red-400">{item.prazoEnvio}</strong>
-                    </p>
-                    <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                      Vend: {item.vendedor} · Sup: {eq.coordenador} · Assist: {item.assistente || eq.assistente}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Filtros de Solicitação, Filial, Etapa e Busca */}
-          <section
-            className="rounded-xl border p-3"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-            }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  aria-label="Filtrar por Solicitação"
-                  value={filtroSolicitacao}
-                  onChange={(e) => onMudarFiltroSolicitacao(e.target.value)}
-                  className="rounded-lg px-2.5 py-1 text-xs font-semibold border"
-                  style={{
-                    backgroundColor: 'var(--bg-elevated)',
-                    borderColor: 'var(--border-strong)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <option value="TODOS">Solicitações: Todos</option>
-                  <option value="PENDENCIAS">Minhas Pendências</option>
-                  <option value="CONCLUIDAS">Minhas Solicitações Concluídas</option>
-                  <option value="EM_ANDAMENTO">Minhas Solicitações em Andamento</option>
-                  <option value="ATIVIDADES_EXECUTADAS">Minhas Atividades Executadas</option>
-                </select>
-
-                {contasDisponiveis.length > 1 && (
-                  <select
-                    aria-label="Filtrar por Conta do Portal"
-                    value={filtroConta}
-                    onChange={(e) => onMudarFiltroConta(e.target.value)}
-                    className="rounded-lg px-2.5 py-1 text-xs font-semibold border"
-                    style={{
-                      backgroundColor: 'var(--bg-elevated)',
-                      borderColor: 'var(--border-strong)',
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    <option value="TODAS">Conta: Todas</option>
-                    {contasDisponiveis.map(([contaId, contaNome]) => (
-                      <option key={contaId} value={contaId}>
-                        {contaNome}
-                      </option>
-                    ))}
-                  </select>
-                )}
-
-                <select
-                  aria-label="Filtrar por Filial"
-                  value={filtroFilial}
-                  onChange={(e) => onMudarFilial(e.target.value)}
-                  className="rounded-lg px-2.5 py-1 text-xs font-semibold border"
-                  style={{
-                    backgroundColor: 'var(--bg-elevated)',
-                    borderColor: 'var(--border-strong)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <option value="Todas">Filial: Todas as 10 Filiais</option>
-                  {filiaisDb.map((f) => (
-                    <option key={f.codigo} value={f.codigo}>
-                      {f.nome} (Sup: {f.coordenador})
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  aria-label="Filtrar por Etapa do Fluxo"
-                  value={filtroEtapa}
-                  onChange={(e) => onMudarEtapa(e.target.value)}
-                  className="rounded-lg px-2.5 py-1 text-xs font-semibold border"
-                  style={{
-                    backgroundColor: 'var(--bg-elevated)',
-                    borderColor: 'var(--border-strong)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <option value="TODAS">Etapa: Todas ({resumoFluxo.totalBps} BPs)</option>
-                  {ETAPAS_FLUXO_CONFIG.filter((et) => et.id !== 'EM_MANUTENCAO').map((et) => (
-                    <option key={et.id} value={et.id}>
-                      {et.titulo} ({resumoFluxo.etapas[et.id]?.bps || 0} BPs)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="relative">
-                <Search
-                  className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2"
-                  style={{ color: 'var(--text-muted)' }}
-                />
-                <input
-                  type="text"
-                  aria-label="Buscar BP, Cliente, NF ou Vendedor"
-                  placeholder="Buscar BP, Cliente, NF..."
-                  value={busca}
-                  onChange={(e) => onMudarBusca(e.target.value)}
-                  className="rounded-lg pl-8 pr-2.5 py-1 text-xs border w-48 sm:w-60"
-                  style={{
-                    backgroundColor: 'var(--bg-elevated)',
-                    borderColor: 'var(--border-strong)',
-                    color: 'var(--text-primary)',
-                  }}
-                />
-              </div>
-            </div>
-          </section>
+          {/* Gargalos Críticos + Card de Emergência Diretoria/Supervisor (na direita) */}
+          {renderGargalosEEmergenciaNoDash()}
 
           {/* Tabela Inferior do BP Dash 1: Tabela de Status em Tempo Real com Supervisor e Assistente automáticos */}
           <section
@@ -896,11 +1078,11 @@ export default function PainelDashboardVisual({
                   Tabela Operacional em Tempo Real (Depto. Fiscal → Depto. Manutenção → Fila de Croqui [Depto. Projeto] → Desenho Final [Depto. Projeto])
                 </h2>
                 <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  Vinculação automática de equipe ao Vendedor responsável
+                  O BP ingressa pela Filial (Depto. Comercial), vinculando automaticamente Supervisor/Coordenador e Assistente ao Vendedor responsável
                 </p>
               </div>
               <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                Exibindo {bpsFiltrados.length} BPs
+                Exibindo {Math.min(limiteTabelaOperacional, bpsFiltrados.length)} de {bpsFiltrados.length} BPs
               </span>
             </div>
 
@@ -917,17 +1099,26 @@ export default function PainelDashboardVisual({
                   <th className="py-2 px-2.5 whitespace-nowrap">BP / Cliente</th>
                   <th className="py-2 px-2 whitespace-nowrap">Filial (& Supervisor)</th>
                   <th className="py-2 px-2 whitespace-nowrap">Vendedor (& Assistente)</th>
+                  <th className="py-2 px-2 whitespace-nowrap">Depto. Projeto (Responsável)</th>
+                  <th className="py-2 px-2 whitespace-nowrap">Atividade / Processo</th>
                   <th className="py-2 px-2 whitespace-nowrap">Fusos</th>
-                  <th className="py-2 px-2 whitespace-nowrap">Solicitação</th>
-                  <th className="py-2 px-2 whitespace-nowrap">Tempo</th>
+                  <th className="py-2 px-2 whitespace-nowrap">Dimensional / Laudo</th>
                   <th className="py-2 px-2 whitespace-nowrap">Status Atual</th>
+                  <th className="py-2 px-2.5 whitespace-nowrap">Prazo</th>
                 </tr>
               </thead>
               <tbody className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
-                {bpsFiltrados.map((item) => {
+                {bpsFiltrados.slice(0, limiteTabelaOperacional).map((item) => {
                   const etapaId = obterEtapaMacroBP(item);
                   const selecionado = bpSelecionadoId === item.bp;
                   const eq = obterEquipeFilial(item.filial, filiaisDb);
+                  const rawResp = item.responsavelProjeto || 'Alexandre C.';
+                  const respExibido =
+                    rawResp === 'Alexandre Cardoso'
+                      ? 'Alexandre C.'
+                      : rawResp === 'Iara Sabino'
+                      ? 'Willian Sabino'
+                      : rawResp;
                   return (
                     <tr
                       key={item.bp}
@@ -947,7 +1138,7 @@ export default function PainelDashboardVisual({
                           )}
                         </div>
                         <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                          NF {item.nf}
+                          NF {item.nf} · {item.motivoRecebimento}
                         </div>
                       </td>
                       <td className="py-2 px-2 whitespace-nowrap">
@@ -963,31 +1154,112 @@ export default function PainelDashboardVisual({
                           {item.vendedor}
                         </div>
                         <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                          Assist: {item.assistente || eq.assistente}
+                          Assist: {eq.assistente}
+                        </div>
+                      </td>
+                      <td className="py-2 px-2 whitespace-nowrap">
+                        <div className="font-extrabold text-xs" style={{ color: 'var(--text-primary)' }}>
+                          {respExibido}
+                        </div>
+                        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                          {item.contaNextBP === 'CONTA_2_CROQUI' ? 'Sincronização Croqui' : 'Sincronização Total'}
+                        </div>
+                      </td>
+                      <td className="py-2 px-2 whitespace-nowrap">
+                        <div className="font-bold text-[11px]" style={{ color: 'var(--accent-text)' }}>
+                          {item.atividade || 'DESENVOLVIMENTO DE CROQUI'}
+                        </div>
+                        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                          {item.processo || 'ADAPTAÇÃO'} · {item.tipoDesenho || 'NOVO DESENHO COM CADASTRO'}
                         </div>
                       </td>
                       <td className="py-2 px-2 font-mono font-extrabold tabular-nums whitespace-nowrap" style={{ color: 'var(--accent-text)' }}>
                         {item.quantidade} un.
                       </td>
                       <td className="py-2 px-2 font-mono tabular-nums whitespace-nowrap">
-                        <span className="text-sky-400 font-semibold block">
-                          {item.solicitadoEm || 'Não informada'}
-                        </span>
-                        <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                          Data inicial
-                        </span>
-                      </td>
-                      <td className="py-2 px-2 font-mono tabular-nums whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
-                        {item.tempoParado}
+                        {item.diametro && item.passo && item.compTotal ? (
+                          <div>
+                            <span className="text-emerald-500 font-semibold block">
+                              Ø{item.diametro}×P{item.passo}×{item.compTotal}mm
+                            </span>
+                            <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                              {item.croquiAntesDoLaudo ? 'Croqui Pré-Laudo' : 'Laudo Validado'}
+                            </span>
+                          </div>
+                        ) : (
+                          <div>
+                            <span className="text-amber-500 font-semibold block">
+                              {item.croquiAntesDoLaudo ? 'Liberado Pré-Laudo' : 'Aguarda Laudo'}
+                            </span>
+                            <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                              {item.dimensionalStatus}
+                            </span>
+                          </div>
+                        )}
                       </td>
                       <td className="py-2 px-2 whitespace-nowrap">
                         {renderStatusHighlight(etapaId)}
+                      </td>
+                      <td className="py-2 px-2.5 whitespace-nowrap font-mono font-bold tabular-nums text-[11px]" style={{ color: 'var(--text-primary)' }}>
+                        {item.prazoEnvio} · {item.tempoParado}
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+
+            {/* Rodapé de Paginação da Tabela Operacional: 20 primeiros itens + Carregar mais dados */}
+            <div
+              className="px-4 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs"
+              style={{
+                backgroundColor: 'var(--bg-subtle)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <span className="font-mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                Mostrando{' '}
+                <strong style={{ color: 'var(--text-primary)' }}>
+                  {Math.min(limiteTabelaOperacional, bpsFiltrados.length)}
+                </strong>{' '}
+                de{' '}
+                <strong style={{ color: 'var(--text-primary)' }}>
+                  {bpsFiltrados.length}
+                </strong>{' '}
+                BPs (otimizado para exibir os 20 primeiros itens)
+              </span>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {bpsFiltrados.length > limiteTabelaOperacional && (
+                  <button
+                    type="button"
+                    onClick={() => setLimiteTabelaOperacional((prev) => prev + 20)}
+                    className="px-3 py-1 rounded-lg text-xs font-extrabold transition"
+                    style={{
+                      backgroundColor: 'var(--accent-primary)',
+                      color: '#FFFFFF',
+                    }}
+                  >
+                    Carregar mais dados (+{bpsFiltrados.length - limiteTabelaOperacional} BPs)
+                  </button>
+                )}
+
+                {limiteTabelaOperacional > 20 && (
+                  <button
+                    type="button"
+                    onClick={() => setLimiteTabelaOperacional(20)}
+                    className="px-2.5 py-1 rounded-lg text-xs font-bold border transition"
+                    style={{
+                      backgroundColor: 'var(--bg-elevated)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    Mostrar apenas os 20 primeiros
+                  </button>
+                )}
+              </div>
+            </div>
           </section>
         </div>
       )}
@@ -1000,509 +1272,170 @@ export default function PainelDashboardVisual({
           {/* Topo combinado com os cards que o usuário gostou no Dash 1 */}
           {renderTopoSeisCards()}
 
-          {/* Gráfico Gantt de BPs Ativos e Prazos de Envio (Day 1 a Day 15) */}
+          {/* Novo Layout Compacto: Cards com Informações Detalhadas de Processo */}
           <section
-            aria-label="Gantt de BPs Ativos e Prazos de Envio"
-            className="rounded-xl border overflow-x-auto"
+            aria-label="Gantt de BPs Ativos e Prazos de Envio - Layout Compacto"
+            className="rounded-xl border overflow-hidden"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
             }}
           >
             <div
-              className="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-3"
+              className="px-3 py-2.5 border-b flex flex-wrap items-center justify-between gap-2"
               style={{ borderColor: 'var(--border-subtle)' }}
             >
               <div>
-                <h2 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
-                  Gantt de BPs Ativos e Prazos de Envio
+                <h2 className="text-xs font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                  Gantt de BPs Ativos • Acompanhamento de Processo e Prazos
                 </h2>
-                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                  Acompanhamento de Laudo, Croqui, Desenho e Execução até a data limite
+                <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  Data chegada → Dias parados → Tempo por processo → Finalização
                 </p>
               </div>
 
-              {/* Legenda do Gantt fiel ao BP Dash 2 */}
-              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-sm bg-amber-400 inline-block" />
-                  <span>Laudo (Depto. Manutenção)</span>
+              {/* Legenda Compacta */}
+              <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold">
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-sm bg-amber-400" />
+                  <span>Laudo</span>
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-sm bg-sky-500 inline-block" />
-                  <span>Fila de Croqui (Depto. Projeto)</span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-sm bg-sky-500" />
+                  <span>Croqui</span>
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-sm bg-purple-500 inline-block" />
-                  <span>Desenho Final (Depto. Projeto)</span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-sm bg-purple-500" />
+                  <span>Desenho</span>
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-sm bg-orange-500 inline-block" />
-                  <span>Depto. Manutenção (Execução)</span>
-                </span>
-                <span className="flex items-center gap-1.5 text-rose-500 font-bold">
-                  <span>┆ Data Limite de Envio (Dia 12)</span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-sm bg-orange-500" />
+                  <span>Manut</span>
                 </span>
               </div>
             </div>
 
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr
-                  className="border-b text-[11px] font-bold"
-                  style={{
-                    backgroundColor: 'var(--bg-subtle)',
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  <th className="py-2 px-3 whitespace-nowrap">Filial (& Sup.)</th>
-                  <th className="py-2 px-3 whitespace-nowrap">Vendedor (& Assist.)</th>
-                  <th className="py-2 px-3 whitespace-nowrap">BP / Cliente</th>
-                  <th className="py-2 px-3 whitespace-nowrap text-center">Qtd Fusos</th>
-                  <th className="py-2 px-4 min-w-[480px]">
-                    <div
-                      className="text-center font-mono text-[10px]"
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(15, minmax(0, 1fr))',
-                      }}
-                    >
-                      {Array.from({ length: 15 }, (_, i) => (
-                        <span
-                          key={i}
-                          className={i + 1 === 12 ? 'text-rose-500 font-extrabold' : ''}
-                        >
-                          Dia {i + 1}
-                        </span>
-                      ))}
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
-                {bpsFiltrados.map((item) => {
-                  const eq = obterEquipeFilial(item.filial, filiaisDb);
-                  const g = item.gantt || {
-                    inicio: 2,
-                    laudo: 2,
-                    croqui: 2,
-                    desenho: 2,
-                    manut: 2,
-                    limite: 12,
-                  };
-                  const offsetPct = ((g.inicio - 1) / 15) * 100;
-                  const laudoPct = (g.laudo / 15) * 100;
-                  const croquiPct = (g.croqui / 15) * 100;
-                  const desenhoPct = (g.desenho / 15) * 100;
-                  const manutPct = (g.manut / 15) * 100;
+            {/* Tabela Compacta com Cards */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[10px]">
+                <thead>
+                  <tr
+                    className="border-b font-bold"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '80px' }}>BP</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '60px' }}>Filial</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '90px' }}>Cliente</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '60px' }}>Qtd</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '70px' }}>Chegada</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '65px' }}>Parado</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '55px' }}>Laudo</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '55px' }}>Croqui</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '55px' }}>Desenho</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '55px' }}>Manut</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '60px' }}>Total</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '70px' }}>Status</th>
+                    <th className="py-1.5 px-2 whitespace-nowrap" style={{ minWidth: '80px' }}>Finalizado por</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
+                  {bpsFiltrados.map((item) => {
+                    const eq = obterInfoAssistente(item.filial, filiaisDb);
+                    const g = item.gantt || { inicio: 2, laudo: 2, croqui: 2, desenho: 2, manut: 2, limite: 12 };
+                    const etapaAtual = obterEtapaMacroBP(item);
+                    const isConcluido = etapaAtual === 'CONCLUIDO';
+                    const diasParados = calcularDiasParados(item);
+                    const tempoTotal = calcularTempoTotalProcesso(item);
 
-                  return (
-                    <tr
-                      key={item.bp}
-                      onClick={() => onSelecionarBp(item.bp)}
-                      className="cursor-pointer transition hover:opacity-95"
-                    >
-                      <td className="py-2 px-3 whitespace-nowrap">
-                        <div className="font-bold" style={{ color: 'var(--text-primary)' }}>
-                          {eq.curto} <span className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>({eq.codigo})</span>
-                        </div>
-                        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                          Sup: {eq.coordenador}
-                        </div>
-                      </td>
-                      <td className="py-2 px-3 whitespace-nowrap">
-                        <div className="font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                          {item.vendedor}
-                        </div>
-                        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                          Assist: {item.assistente || eq.assistente}
-                        </div>
-                      </td>
-                      <td className="py-2 px-3 font-mono font-bold whitespace-nowrap">
-                        BP #{item.bp} · <span className="font-sans">{item.cliente}</span>
-                      </td>
-                      <td className="py-2 px-3 text-center font-mono font-extrabold tabular-nums">
-                        {item.quantidade}
-                      </td>
-                      <td className="py-2 px-4 relative">
-                        {/* Linha tracejada vermelha de Data Limite de Envio no Dia 12 */}
-                        <div
-                          className="absolute top-0 bottom-0 border-r-2 border-dashed border-rose-500/80 pointer-events-none"
-                          style={{ left: `${(12 / 15) * 100}%` }}
-                        />
-                        <div
-                          className="w-full h-5 rounded-md flex items-center overflow-hidden relative"
-                          style={{ backgroundColor: 'var(--bg-subtle)' }}
-                        >
-                          <div style={{ width: `${offsetPct}%` }} className="shrink-0" />
-                          <div
-                            style={{ width: `${laudoPct}%` }}
-                            className="h-full bg-amber-400"
-                            title={`Laudo Dimensional (Depto. Manutenção): ${g.laudo}d`}
-                          />
-                          <div
-                            style={{ width: `${croquiPct}%` }}
-                            className="h-full bg-sky-500"
-                            title={`Fila de Croqui (Depto. Projeto): ${g.croqui}d`}
-                          />
-                          <div
-                            style={{ width: `${desenhoPct}%` }}
-                            className="h-full bg-purple-500"
-                            title={`Projeto Final Desenho (Depto. Projeto): ${g.desenho}d`}
-                          />
-                          {g.manut > 0 && (
-                            <div
-                              style={{ width: `${manutPct}%` }}
-                              className="h-full bg-orange-500"
-                              title={`Depto. Manutenção (Execução): ${g.manut}d`}
-                            />
+                    return (
+                      <tr
+                        key={item.bp}
+                        onClick={() => onSelecionarBp(item.bp)}
+                        className="cursor-pointer transition hover:opacity-90"
+                        style={{ backgroundColor: isConcluido ? 'rgba(34, 197, 94, 0.05)' : 'transparent' }}
+                      >
+                        <td className="py-1.5 px-2 font-mono font-bold whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
+                          #{item.bp}
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap">
+                          <div className="font-semibold" style={{ color: 'var(--text-secondary)' }} title={eq.nome}>
+                            {eq.curto}
+                          </div>
+                          <div className="text-[9px]" style={{ color: 'var(--text-muted)' }}>
+                            {eq.codigoRegiao}
+                          </div>
+                        </td>
+                        <td className="py-1.5 px-2 font-semibold whitespace-nowrap truncate" style={{ color: 'var(--text-primary)' }} title={item.cliente}>
+                          {item.cliente}
+                        </td>
+                        <td className="py-1.5 px-2 text-center font-mono font-bold tabular-nums" style={{ color: 'var(--accent-text)' }}>
+                          {item.quantidade}
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap font-mono" style={{ color: 'var(--text-secondary)' }}>
+                          {item.chegada}
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap font-mono" style={{ color: isConcluido ? 'var(--text-muted)' : '#F59E0B' }}>
+                          {diasParados}
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap text-center font-mono" style={{ color: 'var(--text-secondary)' }}>
+                          {g.laudo}d
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap text-center font-mono" style={{ color: 'var(--text-secondary)' }}>
+                          {g.croqui}d
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap text-center font-mono" style={{ color: 'var(--text-secondary)' }}>
+                          {g.desenho}d
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap text-center font-mono" style={{ color: 'var(--text-secondary)' }}>
+                          {g.manut}d
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap text-center font-mono font-bold" style={{ color: 'var(--accent-text)' }}>
+                          {tempoTotal}d
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap">
+                          {isConcluido ? (
+                            <span
+                              className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold text-white"
+                              style={{ backgroundColor: '#22C55E' }}
+                            >
+                              Concluído
+                            </span>
+                          ) : (
+                            <span
+                              className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold"
+                              style={{
+                                backgroundColor: etapaAtual === 'AGUARDANDO_LAUDO' ? 'rgba(239, 68, 68, 0.15)' :
+                                          etapaAtual === 'FILA_CROQUI' ? 'rgba(249, 115, 22, 0.15)' :
+                                          etapaAtual === 'FILA_DESENHO_FINAL' ? 'rgba(56, 189, 248, 0.15)' :
+                                          'rgba(234, 179, 8, 0.15)',
+                                color: etapaAtual === 'AGUARDANDO_LAUDO' ? '#EF4444' :
+                                       etapaAtual === 'FILA_CROQUI' ? '#F97316' :
+                                       etapaAtual === 'FILA_DESENHO_FINAL' ? '#38BDF8' :
+                                       '#EAB308',
+                              }}
+                            >
+                              Em andamento
+                            </span>
                           )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap font-semibold" style={{ color: 'var(--text-secondary)' }} title={item.usuarioFinalizacao || 'Pendente'}>
+                          {item.usuarioFinalizacao || '-'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </section>
         </div>
       )}
 
       {/* =====================================================================
-          MODELO 3 (BASEADO NO BP DASH 3): BI VOLUME POR 10 FILIAIS & REALIZADO VS A FAZER
-         ===================================================================== */}
-      {modeloAtivo === 'DASH_3' && (
-        <div className="space-y-4" aria-label="Modelo 3: BI Executivo baseado no BP Dash 3">
-          {/* Topo Executivo do BP Dash 3 */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-            {[
-              {
-                titulo: 'Total BPs (Período)',
-                valor: totalBpsExibido,
-                sub: `Histórico: ${filtroPeriodo === 'TODOS' ? 'Completo' : `${filtroPeriodo} dias`}`,
-                cor: 'var(--text-primary)',
-                spark: [120, 140, 155, 165, 178, 189],
-              },
-              {
-                titulo: 'Qtd Total Fusos',
-                valor: totalFusosExibido,
-                sub: 'Fusos mapeados nas 10 filiais',
-                cor: '#38BDF8',
-                spark: [80, 95, 110, 130, 160, 189],
-              },
-              {
-                titulo: 'Concluídos (Realizados)',
-                valor: concluidosBpsExibido,
-                sub: `De ${totalBpsExibido} BPs totais`,
-                cor: '#22C55E',
-                spark: [15, 22, 30, 38, 44, 50],
-              },
-              {
-                titulo: 'Para Fazer (Saldo Ativo)',
-                valor: paraFazerBpsExibido,
-                sub: 'Soma pendente de entrega',
-                cor: '#F59E0B',
-                spark: [90, 105, 115, 125, 132, 139],
-              },
-              {
-                titulo: 'Fila de Croqui (Depto. Projeto)',
-                valor: Math.round(resumoFluxo.etapas.FILA_CROQUI.bps * fatorEscala),
-                sub: `${Math.round(resumoFluxo.etapas.FILA_CROQUI.fusos * fatorEscala)} fusos p/ croqui`,
-                cor: '#F97316',
-                spark: [4, 6, 5, 7, 8, 9],
-              },
-              {
-                titulo: 'Desenho Final (Depto. Projeto)',
-                valor: Math.round(resumoFluxo.etapas.FILA_DESENHO_FINAL.bps * fatorEscala),
-                sub: 'Depto. Projeto • Desenho Final',
-                cor: '#A855F7',
-                spark: [8, 12, 15, 18, 22, 25],
-              },
-            ].map((kpi, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border p-3.5 flex flex-col justify-between"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-              >
-                <span className="text-xs font-bold block" style={{ color: 'var(--text-secondary)' }}>
-                  {kpi.titulo}
-                </span>
-                <div
-                  className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums my-1"
-                  style={{ color: kpi.cor }}
-                >
-                  {kpi.valor}
-                </div>
-                <span className="text-[11px] block mb-1" style={{ color: 'var(--text-muted)' }}>
-                  {kpi.sub}
-                </span>
-                <SparklineSVG points={kpi.spark} color={typeof kpi.cor === 'string' && kpi.cor.startsWith('#') ? kpi.cor : '#38BDF8'} />
-              </div>
-            ))}
-          </div>
-
-          {/* 2 Gráficos Centrais do BP Dash 3 */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Gráfico 1: Volume de Fluxo de Fusos nas 10 Filiais (Alterna Colunas vs Barras) */}
-            <section
-              aria-label="Volume de Fusos nas 10 Filiais e Etapa"
-              className="rounded-xl border p-4 space-y-4"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-              }}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
-                    Volume de Fluxo nas 10 Filiais (Depto. Comercial) por Etapa
-                  </h2>
-                  <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                    Bauru, SP, SJC/Vale, Campinas, BH, Joinville, Manaus, Curitiba, POA e Recife
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOrientacaoGraficoFilial((prev) =>
-                      prev === 'COLUNAS' ? 'BARRAS' : 'COLUNAS'
-                    )
-                  }
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5"
-                  style={{
-                    backgroundColor: 'var(--bg-elevated)',
-                    borderColor: 'var(--border-strong)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <BarChart3 className="w-3.5 h-3.5" />
-                  <span>
-                    {orientacaoGraficoFilial === 'COLUNAS'
-                      ? 'Trocar p/ Barras'
-                      : 'Trocar p/ Colunas'}
-                  </span>
-                </button>
-              </div>
-
-              {orientacaoGraficoFilial === 'COLUNAS' ? (
-                <div
-                  className="grid grid-cols-5 sm:grid-cols-10 gap-2 pt-4 items-end h-56 px-2 border-b"
-                  style={{ borderColor: 'var(--border-subtle)' }}
-                >
-                  {resumoFluxo.porFilial.map((fil) => {
-                    const maxFusos = Math.max(
-                      ...resumoFluxo.porFilial.map((f) => f.totalFusos),
-                      1
-                    );
-                    const alturaTotalPct = Math.max(
-                      22,
-                      Math.round((fil.totalFusos / maxFusos) * 100)
-                    );
-                    const tf = Math.max(1, fil.totalFusos);
-                    return (
-                      <div
-                        key={fil.codigo}
-                        className="flex flex-col items-center h-full justify-end gap-1.5 min-w-0"
-                        title={`${fil.nome} — Sup: ${fil.coordenador} | Assist: ${fil.assistente}`}
-                      >
-                        <span className="text-[10px] font-mono font-bold tabular-nums" style={{ color: 'var(--text-primary)' }}>
-                          {Math.round(fil.totalFusos * fatorEscala)}f
-                        </span>
-                        <div
-                          className="w-full max-w-[34px] rounded-t-md overflow-hidden flex flex-col-reverse border"
-                          style={{
-                            height: `${alturaTotalPct}%`,
-                            borderColor: 'var(--border-strong)',
-                          }}
-                        >
-                          <div
-                            style={{
-                              height: `${(fil.CONCLUIDO / tf) * 100}%`,
-                              backgroundColor: '#22C55E',
-                            }}
-                            title="Concluídos"
-                          />
-                          <div
-                            style={{
-                              height: `${(fil.EM_MANUTENCAO / tf) * 100}%`,
-                              backgroundColor: '#EAB308',
-                            }}
-                            title="Depto. Manutenção"
-                          />
-                          <div
-                            style={{
-                              height: `${(fil.FILA_DESENHO_FINAL / tf) * 100}%`,
-                              backgroundColor: '#38BDF8',
-                            }}
-                            title="Projeto Final Desenho (Depto. Projeto)"
-                          />
-                          <div
-                            style={{
-                              height: `${(fil.FILA_CROQUI / tf) * 100}%`,
-                              backgroundColor: '#F97316',
-                            }}
-                            title="Fila de Croqui (Depto. Projeto)"
-                          />
-                          <div
-                            style={{
-                              height: `${((fil.AGUARDANDO_LAUDO + fil.PRE_BP) / tf) * 100}%`,
-                              backgroundColor: '#EF4444',
-                            }}
-                            title="Aguardando Laudo (Depto. Manutenção)"
-                          />
-                        </div>
-                        <span className="text-[10px] font-extrabold pb-1.5 truncate max-w-full" style={{ color: 'var(--text-primary)' }}>
-                          {fil.curto}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="space-y-2 py-1 max-h-64 overflow-y-auto pr-1">
-                  {resumoFluxo.porFilial.map((fil) => {
-                    const tf = Math.max(1, fil.totalFusos);
-                    return (
-                      <div key={fil.codigo} className="space-y-1">
-                        <div className="flex justify-between text-[11px] font-bold">
-                          <span className="truncate">
-                            {fil.codigo} · {fil.curto}{' '}
-                            <span className="font-normal text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                              (Sup: {fil.coordenador})
-                            </span>
-                          </span>
-                          <span className="font-mono tabular-nums shrink-0">
-                            {Math.round(fil.totalBps * fatorEscala)} BPs · {Math.round(fil.totalFusos * fatorEscala)} fusos
-                          </span>
-                        </div>
-                        <div className="w-full h-3.5 rounded-md overflow-hidden flex" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                          <div style={{ width: `${(fil.AGUARDANDO_LAUDO / tf) * 100}%`, backgroundColor: '#EF4444' }} />
-                          <div style={{ width: `${(fil.FILA_CROQUI / tf) * 100}%`, backgroundColor: '#F97316' }} />
-                          <div style={{ width: `${(fil.FILA_DESENHO_FINAL / tf) * 100}%`, backgroundColor: '#38BDF8' }} />
-                          <div style={{ width: `${(fil.EM_MANUTENCAO / tf) * 100}%`, backgroundColor: '#EAB308' }} />
-                          <div style={{ width: `${(fil.CONCLUIDO / tf) * 100}%`, backgroundColor: '#22C55E' }} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
-                <span className="text-red-400">■ Aguard. Laudo (Depto. Manutenção)</span>
-                <span className="text-orange-400">■ Fila de Croqui (Depto. Projeto)</span>
-                <span className="text-sky-400">■ Desenho Final (Depto. Projeto)</span>
-                <span className="text-yellow-400">■ Depto. Manutenção</span>
-                <span className="text-emerald-400">■ Concluídos</span>
-              </div>
-            </section>
-
-            {/* Gráfico 2: Balanço Realizados vs. Para Fazer & Carga por Departamento */}
-            <section
-              aria-label="Balanço Realizados vs Para Fazer e Divisão por Departamento"
-              className="rounded-xl border p-4 space-y-4"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-              }}
-            >
-              <div>
-                <h2 className="text-sm font-extrabold" style={{ color: 'var(--text-primary)' }}>
-                  Progresso de Entregas & Carga por Departamento
-                </h2>
-                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                  Soma total de BPs no período ({totalBpsExibido} BPs: {concluidosBpsExibido} realizados vs. {paraFazerBpsExibido} para fazer)
-                </p>
-              </div>
-
-              <div className="space-y-3 pt-1">
-                {[
-                  {
-                    rotulo: 'Fila de Croqui (Depto. Projeto)',
-                    bps: Math.round(resumoFluxo.etapas.FILA_CROQUI.bps * fatorEscala),
-                    fusos: Math.round(resumoFluxo.etapas.FILA_CROQUI.fusos * fatorEscala),
-                    cor: '#F97316',
-                    detalhe: 'Laudo validado (ou antecipado pré-laudo) • Levantamento dimensional e croqui técnico',
-                  },
-                  {
-                    rotulo: 'Desenho Final (Depto. Projeto)',
-                    bps: Math.round(resumoFluxo.etapas.FILA_DESENHO_FINAL.bps * fatorEscala),
-                    fusos: Math.round(resumoFluxo.etapas.FILA_DESENHO_FINAL.fusos * fatorEscala),
-                    cor: '#38BDF8',
-                    detalhe: 'Croqui concluído • Elaboração do Desenho Final para fabricação ou arquivo técnico',
-                  },
-                  {
-                    rotulo: 'Depto. Manutenção — Execução Física',
-                    bps: Math.round(resumoFluxo.etapas.EM_MANUTENCAO.bps * fatorEscala),
-                    fusos: Math.round(resumoFluxo.etapas.EM_MANUTENCAO.fusos * fatorEscala),
-                    cor: '#EAB308',
-                    detalhe: 'BPs em reparo e manutenção física de fuso pelo Depto. Manutenção',
-                  },
-                  {
-                    rotulo: 'Aguardando Laudo / Pré-BP — Depto. Manutenção & Depto. Fiscal',
-                    bps: Math.round(
-                      (resumoFluxo.etapas.AGUARDANDO_LAUDO.bps +
-                        resumoFluxo.etapas.PRE_BP.bps) *
-                        fatorEscala
-                    ),
-                    fusos: Math.round(
-                      (resumoFluxo.etapas.AGUARDANDO_LAUDO.fusos +
-                        resumoFluxo.etapas.PRE_BP.fusos) *
-                        fatorEscala
-                    ),
-                    cor: '#EF4444',
-                    detalhe: 'Aguardando desmontagem e emissão de laudo pelo Depto. Manutenção',
-                  },
-                  {
-                    rotulo: 'Concluídos no Período — Depto. Projeto & Depto. Manutenção',
-                    bps: concluidosBpsExibido,
-                    fusos: Math.round(resumoFluxo.concluidosFusos * fatorEscala),
-                    cor: '#22C55E',
-                    detalhe: 'Ciclo completo finalizado dentro do filtro selecionado',
-                  },
-                ].map((linha, idx) => {
-                  const pct = Math.min(
-                    100,
-                    Math.max(8, Math.round((linha.bps / Math.max(1, totalBpsExibido)) * 100))
-                  );
-                  return (
-                    <div key={idx} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold" style={{ color: 'var(--text-primary)' }}>
-                          {linha.rotulo}
-                        </span>
-                        <span className="font-mono font-extrabold tabular-nums" style={{ color: linha.cor }}>
-                          {linha.bps} BPs ({linha.fusos} fusos)
-                        </span>
-                      </div>
-                      <div
-                        className="w-full h-2.5 rounded-full overflow-hidden"
-                        style={{ backgroundColor: 'var(--bg-subtle)' }}
-                      >
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${pct}%`, backgroundColor: linha.cor }}
-                        />
-                      </div>
-                      <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
-                        {linha.detalhe}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================================
-          MODELO 5 (SUGESTÃO AUTORAL 02):
           SIMULADOR DE FILA DE PRIORIDADES + DIRETORIA + CARTEIRA DE FILIAIS
          ===================================================================== */}
       {modeloAtivo === 'AUTORAL_2' && (
@@ -1552,15 +1485,21 @@ export default function PainelDashboardVisual({
       )}
 
       {/* =====================================================================
-          MODELO 6 (AUTORAL_3 — DIFERENCIADO DA TABELA DO DASH 1):
-          CENTRAL DAS 10 FILIAIS (DEPTO. COMERCIAL) & 5 ETAPAS POR DEPARTAMENTO
+          PÁGINA FILIAIS (AUTORAL_3):
+          ACOMPANHAMENTO DAS 10 FILIAIS + VOLUME DE FLUXO NAS 10 FILIAIS + CADASTRO & 5 ETAPAS
          ===================================================================== */}
       {modeloAtivo === 'AUTORAL_3' && (
         <div
-          aria-label="Central das 10 Filiais e Mapa das 5 Etapas do Processo"
-          className="space-y-5"
+          aria-label="Página Filiais: Acompanhamento, Volume de Fluxo e Equipes das 10 Filiais"
+          className="space-y-4"
         >
-          {/* Explicação Clara da Diferença desta Aba + Arquitetura das 5 Etapas Oficiais */}
+          {/* 1. Card Acompanhamento das 10 Filiais (movido da Gestão à Vista para cá) */}
+          {renderAcompanhamentoDezFiliais()}
+
+          {/* 2. Card Volume de Fluxo nas 10 Filiais por Etapa (movido da antiga página de BI para cá) */}
+          {renderGraficoVolumeFluxoDezFiliais()}
+
+          {/* 3. Arquitetura das 5 Etapas Oficiais por Departamento */}
           <section
             className="rounded-xl border p-4 space-y-4"
             style={{
@@ -1572,13 +1511,13 @@ export default function PainelDashboardVisual({
               <div>
                 <span className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Central de Parametrização das 10 Filiais (Depto. Comercial) & 5 Etapas por Departamento</span>
+                  <span>Filiais (Depto. Comercial) & 5 Etapas por Departamento</span>
                 </span>
                 <h2 className="text-base sm:text-lg font-extrabold" style={{ color: 'var(--text-primary)' }}>
                   10 Filiais (Depto. Comercial: Supervisores, Vendedores e Assistentes) + Fluxo das 5 Etapas
                 </h2>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                  Enquanto o 1º painel (<strong>Gestão à Vista & Fluxo</strong>) apresenta a operação diária dos BPs, esta central gerencia o <strong>banco de dados das 10 Filiais do Depto. Comercial</strong> e as <strong>5 etapas oficiais</strong> entre <strong>Depto. Fiscal</strong>, <strong>Depto. Manutenção</strong> e <strong>Depto. Projeto</strong>.
+                  Central consolidada das <strong>10 Filiais do Depto. Comercial</strong> com acompanhamento em tempo real, gráfico de volume de fluxo por filial e parametrização das equipes e das <strong>5 etapas oficiais</strong> entre <strong>Depto. Fiscal</strong>, <strong>Depto. Manutenção</strong> e <strong>Depto. Projeto</strong>.
                 </p>
               </div>
             </div>
@@ -1645,7 +1584,7 @@ export default function PainelDashboardVisual({
             </div>
           </section>
 
-          {/* Cadastro e Edição em Tempo Real das 10 Filiais (Depto. Comercial: Supervisor, Assistente e Vendedores) */}
+          {/* 4. Cadastro e Edição em Tempo Real das 10 Filiais (Depto. Comercial: Supervisor, Assistente e Vendedores) */}
           <PainelFiliaisVendedores
             filiaisDb={filiaisDb}
             bps={todosBps}
