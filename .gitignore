@@ -3,10 +3,10 @@ dist/
 __pycache__/
 *.pyc
 .env
-.env.local
-.vercel/
-bp_mectrol.zip
-bp_mectrol_novo/
-scrapy_bp_mectrol/__pycache__/
-scrapy_bp_mectrol/.scrapy/
+.aistudio/
 local_data/
+bp_mectrol.zip
+bun.lock
+*.log
+.DS_Store
+Thumbs.db
