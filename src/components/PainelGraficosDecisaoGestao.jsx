@@ -29,8 +29,8 @@ function GraficoPizzaSVG({ fatias = [], totalBps = 0, totalFusos = 0, fatiaAtiva
   let acumuladoPct = 0;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-4">
-      <div className="relative w-40 h-40 shrink-0 flex items-center justify-center">
+    <div className="flex flex-col items-stretch gap-3 w-full min-w-0">
+      <div className="relative w-36 h-36 mx-auto shrink-0 flex items-center justify-center">
         <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90 overflow-visible">
           <circle
             cx="50"
@@ -96,7 +96,7 @@ function GraficoPizzaSVG({ fatias = [], totalBps = 0, totalFusos = 0, fatiaAtiva
               key={f.id}
               type="button"
               onClick={() => onSelecionarFatia(ativa ? null : f.id)}
-              className="w-full text-left rounded-lg border px-2.5 py-1.5 transition flex items-center justify-between gap-2 text-xs"
+              className="w-full min-w-0 text-left rounded-lg border px-2.5 py-1.5 transition flex flex-col items-stretch gap-1 text-xs"
               style={{
                 backgroundColor: ativa ? 'var(--bg-elevated)' : 'var(--bg-surface)',
                 borderColor: ativa ? f.corHex : 'var(--border-subtle)',
@@ -111,7 +111,7 @@ function GraficoPizzaSVG({ fatias = [], totalBps = 0, totalFusos = 0, fatiaAtiva
                   {f.curto || f.rotulo}
                 </span>
               </div>
-              <div className="font-mono tabular-nums text-[11px] shrink-0 flex items-center gap-1.5">
+              <div className="font-mono tabular-nums text-[10px] min-w-0 flex items-center justify-between gap-1.5">
                 <strong style={{ color: f.corHex }}>{f.bps} BPs</strong>
                 <span style={{ color: 'var(--text-secondary)' }}>({f.fusos} fusos)</span>
                 <span
@@ -781,7 +781,7 @@ export default function PainelGraficosDecisaoGestao({
 
         {/* 3. GRÁFICO DE PIZZA INTERATIVO (DISTRIBUIÇÃO POR PRIORIDADE, PRAZO SLA OU PROCESSO) */}
         <div
-          className="xl:col-span-3 rounded-xl border p-3.5 flex flex-col justify-between gap-3"
+          className="xl:col-span-3 min-w-0 overflow-hidden rounded-xl border p-3.5 flex flex-col justify-between gap-3"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',

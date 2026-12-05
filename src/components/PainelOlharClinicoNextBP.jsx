@@ -1163,7 +1163,17 @@ export default function PainelOlharClinicoNextBP({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[1180px] table-fixed text-left border-collapse text-xs">
+            <colgroup>
+              <col className="w-[22%]" />
+              <col className="w-[12%]" />
+              <col className="w-[14%]" />
+              <col className="w-[12%]" />
+              <col className="w-[8%]" />
+              <col className="w-[12%]" />
+              <col className="w-[8%]" />
+              <col className="w-[12%]" />
+            </colgroup>
             <thead>
               <tr
                 className="border-b text-[11px] font-bold"
@@ -1218,16 +1228,16 @@ export default function PainelOlharClinicoNextBP({
                         backgroundColor: selecionado ? 'var(--bg-elevated)' : 'transparent',
                       }}
                     >
-                      <td className="py-2 px-2.5 whitespace-nowrap">
-                        <div className="font-mono font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                      <td className="py-2 px-2.5 align-top">
+                        <div className="font-mono font-extrabold break-words leading-tight" style={{ color: 'var(--text-primary)' }}>
                           BP #{item.bp} · <span className="font-sans">{item.cliente}</span>
                         </div>
-                        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                        <div className="text-[10px] break-words leading-tight mt-0.5" style={{ color: 'var(--text-muted)' }}>
                           {eq.curto} ({item.vendedor}) · Sup: {eq.coordenador}
                         </div>
                       </td>
 
-                      <td className="py-2 px-2 whitespace-nowrap text-[11px] font-semibold">
+                      <td className="py-2 px-2 align-top text-[11px] font-semibold break-words leading-tight">
                         <span
                           style={{
                             color:
@@ -1242,7 +1252,7 @@ export default function PainelOlharClinicoNextBP({
                         </span>
                       </td>
 
-                      <td className="py-2 px-2 whitespace-nowrap">
+                      <td className="py-2 px-2 align-top break-words leading-tight">
                         <span
                           className="font-extrabold text-[11px]"
                           style={{ color: corAtiv }}
@@ -1251,30 +1261,30 @@ export default function PainelOlharClinicoNextBP({
                         </span>
                       </td>
 
-                      <td className="py-2 px-2 whitespace-nowrap text-[11px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      <td className="py-2 px-2 align-top text-[11px] font-semibold break-words leading-tight" style={{ color: 'var(--text-primary)' }}>
                         {item.tipoDesenho}
                       </td>
 
-                      <td className="py-2 px-2 whitespace-nowrap font-mono font-extrabold text-[11px]">
+                      <td className="py-2 px-2 align-top font-mono font-extrabold text-[11px]">
                         <span style={{ color: prioCor }}>{prioRotulo}</span>
                       </td>
 
-                      <td className="py-2 px-2 whitespace-nowrap text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                      <td className="py-2 px-2 align-top text-[11px] font-semibold break-words leading-tight" style={{ color: 'var(--text-secondary)' }}>
                         {item.processo}
                       </td>
 
-                      <td className="py-2 px-2 whitespace-nowrap font-mono tabular-nums text-[11px]">
+                      <td className="py-2 px-2 align-top font-mono tabular-nums text-[11px] break-words">
                         <strong style={{ color: 'var(--text-primary)' }}>{item.quantidade} un.</strong>
                         <span className="block text-[10px] font-sans" style={{ color: 'var(--text-muted)' }}>
                           {item.tipoComponente || 'Fuso Esférico'}
                         </span>
                       </td>
 
-                      <td className="py-2 px-2.5 whitespace-nowrap">
-                        <div className="font-extrabold text-xs" style={{ color: 'var(--text-primary)' }}>
+                      <td className="py-2 px-2.5 align-top break-words">
+                        <div className="font-extrabold text-xs leading-tight" style={{ color: 'var(--text-primary)' }}>
                           {respExibido}
                         </div>
-                        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                        <div className="text-[10px] leading-tight mt-0.5" style={{ color: 'var(--text-muted)' }}>
                           Depto. Projeto · Em execução no Next BP
                         </div>
                       </td>
