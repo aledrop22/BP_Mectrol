@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Set-Location 'c:\\\\Users\\\\xandy\\\\Documents\\\\GitHub\\\\BP_Mectrol'; $files = @\\('src/App.jsx','src/data/dados.js','src/lib/carregarDados.js','src/lib/filaEngine.js','src/lib/comparativoExportEngine.js','src/components/PainelFilaPrioridade.jsx','src/components/ModalFuraFilaDiretoria.jsx','src/components/PipelineDiretoriaRapido.jsx','src/components/PainelFiliaisVendedores.jsx','src/components/PainelDashboardVisual.jsx','src/components/PainelGraficosDecisaoGestao.jsx','src/components/PainelCalendarioExportacao.jsx','src/components/PainelOlharClinicoNextBP.jsx','public/historico_bps_desenho.csv','package.json','vite.config.js'\\); foreach \\($f in $files\\) { if \\(Test-Path $f\\) { $i = Get-Item $f; $lines = \\(Get-Content $f | Measure-Object -Line\\).Lines; \"{0,8} bytes {1,6} lines  {2}\" -f $i.Length, $lines, $f } else { \"MISSING  $f\" } }; Write-Output '--- src tree ---'; Get-ChildItem -Recurse -File src | ForEach-Object { $_.FullName.Replace\\(\\(Get-Location\\).Path + '\\\\',''\\) })",
+      "Bash(sort -t: -k2 -u)",
+      "Bash(git ls-tree *)",
+      "Bash(npx vite *)",
+      "Bash(node --test src/lib/filaEngine.test.js src/lib/carregarDados.test.js src/lib/solicitacaoFilter.test.js)",
+      "Bash(node --test src/lib/filaEngine.test.js)"
+    ]
+  }
+}

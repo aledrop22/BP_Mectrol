@@ -1,4 +1,5 @@
 import React from 'react';
+import { DATA_REFERENCIA_PADRAO } from '../lib/dataReferencia';
 import {
   Calendar,
   ArrowLeftRight,
@@ -83,16 +84,16 @@ export default function PainelCalendarioExportacao({
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => aplicarAtalhoCalendario('2026-01-01', '2026-11-18')}
+                onClick={() => aplicarAtalhoCalendario('2026-01-01', DATA_REFERENCIA_PADRAO)}
                 className="px-2 py-0.5 rounded text-[11px] font-bold border transition"
                 style={{
                   backgroundColor:
-                    dataInicio === '2026-01-01' && dataFim === '2026-11-18'
+                    dataInicio === '2026-01-01' && dataFim === DATA_REFERENCIA_PADRAO
                       ? 'var(--accent-primary)'
                       : 'var(--bg-surface)',
                   borderColor: 'var(--border-strong)',
                   color:
-                    dataInicio === '2026-01-01' && dataFim === '2026-11-18'
+                    dataInicio === '2026-01-01' && dataFim === DATA_REFERENCIA_PADRAO
                       ? '#FFFFFF'
                       : 'var(--text-secondary)',
                 }}
@@ -119,16 +120,16 @@ export default function PainelCalendarioExportacao({
               </button>
               <button
                 type="button"
-                onClick={() => aplicarAtalhoCalendario('2026-07-01', '2026-11-18')}
+                onClick={() => aplicarAtalhoCalendario('2026-07-01', DATA_REFERENCIA_PADRAO)}
                 className="px-2 py-0.5 rounded text-[11px] font-bold border transition"
                 style={{
                   backgroundColor:
-                    dataInicio === '2026-07-01' && dataFim === '2026-11-18'
+                    dataInicio === '2026-07-01' && dataFim === DATA_REFERENCIA_PADRAO
                       ? 'var(--accent-primary)'
                       : 'var(--bg-surface)',
                   borderColor: 'var(--border-strong)',
                   color:
-                    dataInicio === '2026-07-01' && dataFim === '2026-11-18'
+                    dataInicio === '2026-07-01' && dataFim === DATA_REFERENCIA_PADRAO
                       ? '#FFFFFF'
                       : 'var(--text-secondary)',
                 }}

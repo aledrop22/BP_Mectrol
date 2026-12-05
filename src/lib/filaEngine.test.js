@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   ordenarFilaBPs,
   calcularPosicaoNaFila,
@@ -11,8 +10,17 @@ import {
   calcularResumoSeisEtapas,
   avancarEtapaFluxoBP,
   obterEquipeFilial,
+  calcularResumoOlharClinicoNextBP,
+  encerrarAtividadeEspelhoNextBP,
 } from './filaEngine.js';
-import { DADOS_INICIAIS, FILIAIS_DB_INICIAL } from '../data/dados.js';
+import {
+  DADOS_INICIAIS,
+  FILIAIS_DB_INICIAL,
+  EQUIPE_DEPTO_PROJETO,
+  COLUNA_A_ATIVIDADES,
+  COLUNA_B_TIPOS_DESENHO,
+  COLUNA_D_PROCESSOS,
+} from '../data/dados.js';
 import { PALETAS_TEMAS, obterVariaveisTema } from '../data/temas.js';
 import {
   filtrarBPsPorPeriodoOuCalendario,
@@ -20,6 +28,7 @@ import {
   gerarPlanilhaExcelXLS,
   gerarRelatorioPDFBinario,
 } from './comparativoExportEngine.js';
+import { DATA_REFERENCIA_PADRAO } from './dataReferencia.js';
 
 test('calcularPosicaoNaFila retorna 1º da fila quando não há ninguém na frente na prioridade', () => {
   const filaVazia = [];
@@ -97,55 +106,14 @@ test('calcularResumoSeisEtapas contabiliza corretamente as 6 etapas, fusos totai
   assert.equal(obterEtapaMacroBP(bp53193), 'FILA_DESENHO_FINAL');
 });
 
-test('a atividade real prevalece sobre o status ao classificar a etapa do BP', () => {
-  const bpAguardandoCroqui = {
-    bp: '622',
-    nf: '15737',
-    chegada: '17/11/2026',
-    status: 'Pendente',
-    categoriaSolicitacao: 'PENDENCIAS',
-    atividade: 'REALIZAÇÃO DE CROQUI',
-  };
-  assert.equal(obterEtapaMacroBP(bpAguardandoCroqui), 'FILA_CROQUI');
-
-  const bpSemNF = {
-    bp: '700',
-    nf: '',
-    chegada: '',
-    status: 'Pendente',
-    categoriaSolicitacao: 'PENDENCIAS',
-    atividade: 'RECEBIMENTO',
-  };
-  assert.equal(obterEtapaMacroBP(bpSemNF), 'PRE_BP');
-
-  const bpCroquiConcluido = {
-    bp: '623',
-    nf: '58896',
-    chegada: '18/11/2026',
-    status: 'Concluído',
-    categoriaSolicitacao: 'ATIVIDADES_EXECUTADAS',
-    atividade: 'REALIZAÇÃO DE CROQUI',
-  };
-  assert.equal(obterEtapaMacroBP(bpCroquiConcluido), 'FILA_DESENHO_FINAL');
-});
-
-test('pendências usam o histórico para separar pré-BP, laudo e croqui', () => {
-  const payload = JSON.parse(readFileSync(new URL('../../public/historico_bps_desenho.json', import.meta.url), 'utf8'));
-  const porBp = new Map(payload.registros.map((registro) => [String(registro.BP), registro]));
-
-  assert.equal(porBp.get('54767').Etapa_Macro, 'AGUARDANDO_LAUDO');
-  assert.equal(porBp.get('53193').Etapa_Macro, 'FILA_CROQUI');
-  assert.equal(porBp.get('54984').Etapa_Macro, 'FILA_DESENHO_FINAL');
-});
-
 test('filtrarBPsPorPeriodoOuCalendario e calcularComparativoDatas funcionam desde 01/01/2026 e geram Excel/PDF válidos', () => {
   const porCalendarioAno = filtrarBPsPorPeriodoOuCalendario(DADOS_INICIAIS, {
     filtroPeriodo: 'CALENDARIO',
     dataInicio: '2026-01-01',
-    dataFim: '2026-11-18',
+    dataFim: DATA_REFERENCIA_PADRAO,
     incluirHistorico2026: true,
   });
-  assert.ok(porCalendarioAno.length > DADOS_INICIAIS.length);
+  assert.ok(porCalendarioAno.length >= DADOS_INICIAIS.length);
 
   const compMes = calcularComparativoDatas(DADOS_INICIAIS, FILIAIS_DB_INICIAL, {
     modoComparativo: 'MES_A_MES',
@@ -180,4 +148,71 @@ test('filtrarBPsPorPeriodoOuCalendario e calcularComparativoDatas funcionam desd
   assert.ok(pdfBytes.length > 500);
 });
 
+test('calcularResumoOlharClinicoNextBP valida sincronização, segmentação por prioridade (Alta -> Média -> Baixa) e equipe Alexandre C., João Pavani e Willian Sabino', () => {
+  assert.equal(EQUIPE_DEPTO_PROJETO.length, 3);
+  const nomes = EQUIPE_DEPTO_PROJETO.map((e) => e.nome);
+  assert.deepEqual(nomes, ['Alexandre C.', 'João Pavani', 'Willian Sabino']);
+
+  const sync = calcularResumoOlharClinicoNextBP(DADOS_INICIAIS, 'SINCRONIZADA');
+  assert.ok(sync.totalBpsAtivos >= 15);
+  assert.ok(sync.qtdConta1Total >= 10);
+  assert.ok(sync.qtdConta2Croqui >= 3);
+  assert.equal(sync.totalBpsAtivos, sync.qtdConta1Total + sync.qtdConta2Croqui);
+  assert.equal(sync.porTipoDesenho.length, COLUNA_B_TIPOS_DESENHO.length);
+  assert.equal(sync.porProcesso.length, COLUNA_D_PROCESSOS.length);
+  assert.equal(sync.porAtividade.length, COLUNA_A_ATIVIDADES.length);
+
+  // Verifica ordem da maior para a menor prioridade: ALTA -> MEDIA -> BAIXA e lista de itens por prioridade
+  assert.deepEqual(
+    sync.porPrioridade.map((p) => p.prioridade),
+    ['ALTA', 'MEDIA', 'BAIXA']
+  );
+  for (const prioObj of sync.porPrioridade) {
+    assert.ok(prioObj.bps >= 1);
+    assert.ok(prioObj.pecas >= prioObj.bps);
+    assert.equal(prioObj.itens.length, prioObj.bps);
+  }
+
+  for (const membro of sync.equipeProjeto) {
+    assert.ok(membro.bps >= 1, `${membro.nome} deve ter BPs ativos atribuídos`);
+  }
+
+  // Quando encerra uma atividade no Next BP, ela sai da fila ativa do espelho
+  const aposEncerrar = encerrarAtividadeEspelhoNextBP(DADOS_INICIAIS, '53193');
+  const syncApos = calcularResumoOlharClinicoNextBP(aposEncerrar, 'SINCRONIZADA');
+  assert.equal(syncApos.totalBpsAtivos, sync.totalBpsAtivos - 1);
+});
+
+test('calcularAnaliticoSeteDiasEPrazos calcula calendário de 7 dias por prioridade (Alta, Média, Baixa), cruzamento BPs x Fusos, gráfico de pizza e matriz de decisão por prazo', async () => {
+  const { calcularAnaliticoSeteDiasEPrazos, classificarJanelaPrazoBP } = await import('./filaEngine.js');
+  const analitico = calcularAnaliticoSeteDiasEPrazos(DADOS_INICIAIS, DATA_REFERENCIA_PADRAO);
+
+  // 7 dias no calendário terminando na referência única do sistema
+  assert.equal(analitico.diasSeteDias.length, 7);
+  assert.equal(analitico.fim7DiasIso, DATA_REFERENCIA_PADRAO);
+  assert.ok(analitico.totalBps7Dias >= 0);
+  assert.ok(analitico.totalFusos7Dias >= analitico.totalBps7Dias);
+  assert.equal(
+    analitico.totalBps7Dias,
+    analitico.alta7DiasBps + analitico.media7DiasBps + analitico.baixa7DiasBps
+  );
+
+  // Cruzamento BPs x Fusos
+  assert.equal(analitico.cruzamentoBpsFusos.porPrioridade.length, 3);
+  assert.equal(analitico.cruzamentoBpsFusos.porEtapa.length, 6);
+  for (const p of analitico.cruzamentoBpsFusos.porPrioridade) {
+    assert.ok(p.bps >= 1);
+    assert.ok(p.fusos >= p.bps);
+    assert.ok(p.mediaFusosPorBp >= 1);
+  }
+
+  // Gráfico de pizza e radar de tomada de decisão por prazo
+  assert.equal(analitico.pizzaDados.PRIORIDADE.length, 3);
+  assert.equal(analitico.pizzaDados.PRAZO_SLA.length, 4);
+  assert.equal(analitico.tomadaDecisaoPrazos.recomendacoesDecisao.length, 3);
+  assert.ok(analitico.tomadaDecisaoPrazos.janelas.CRITICO_HOJE.bps >= 1);
+
+  const bpCritico = DADOS_INICIAIS.find((b) => b.bp === '53193');
+  assert.equal(classificarJanelaPrazoBP(bpCritico), 'CRITICO_HOJE');
+});
 

@@ -9,6 +9,12 @@ import {
   COLUNA_B_TIPOS_DESENHO,
   COLUNA_D_PROCESSOS,
 } from '../data/dados.js';
+import {
+  DATA_REFERENCIA_PADRAO,
+  dataBRParaIso,
+  formatarDataHoraBR,
+  obterDataReferenciaIso,
+} from './dataReferencia.js';
 
 export const PESO_PRIORIDADE = {
   ALTA: 3,
@@ -439,13 +445,15 @@ export function avancarEtapaFluxoBP(listaBps, bpAlvo, novaEtapaMacro) {
     if (String(item.bp) !== String(bpAlvo)) return item;
     const isConcluido = novaEtapaMacro === 'CONCLUIDO';
     const isLaudoPronto = ['FILA_CROQUI', 'FILA_DESENHO_FINAL', 'EM_MANUTENCAO', 'CONCLUIDO'].includes(novaEtapaMacro);
+    // Horário real da ação (antes era uma data fixa inventada).
+    const agoraBR = formatarDataHoraBR();
     return {
       ...item,
       etapaMacro: novaEtapaMacro,
       status: isConcluido ? 'Concluído' : item.status === 'Concluído' ? 'Em Andamento' : item.status,
       laudo: isLaudoPronto ? 'Concluído' : 'Pendente',
-      laudoDifusoInicio: isLaudoPronto ? (item.laudoDifusoInicio || '12/11/2026 08:30') : item.laudoDifusoInicio,
-      laudoFinalConclusao: isLaudoPronto ? (item.laudoFinalConclusao || '12/11/2026 14:15') : '',
+      laudoDifusoInicio: isLaudoPronto ? (item.laudoDifusoInicio || agoraBR) : item.laudoDifusoInicio,
+      laudoFinalConclusao: isLaudoPronto ? (item.laudoFinalConclusao || agoraBR) : '',
       prazoEnvio: isConcluido ? 'Enviado' : item.prazoEnvio === 'Enviado' ? '2 dias' : item.prazoEnvio,
       responsavelTecnico:
         novaEtapaMacro === 'FILA_CROQUI'
@@ -740,19 +748,18 @@ const DIAS_SEMANA_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 /**
  * Deriva a data ISO (YYYY-MM-DD) de entrada do BP para o calendário dos últimos 7 dias.
  */
-export function obterDataEntradaIsoBP(item, dataReferenciaPadrao = '2026-11-18') {
+export function obterDataEntradaIsoBP(item, dataReferenciaPadrao = DATA_REFERENCIA_PADRAO) {
   if (!item) return dataReferenciaPadrao;
   if (item.dataISO && /^\d{4}-\d{2}-\d{2}$/.test(item.dataISO)) {
     return item.dataISO;
   }
+  // A data absoluta da chegada tem prioridade: diasAtras é apenas uma estimativa relativa.
+  const chegadaIso = dataBRParaIso(item.chegada);
+  if (chegadaIso) return chegadaIso;
   if (typeof item.diasAtras === 'number' && !Number.isNaN(item.diasAtras)) {
     const base = new Date(`${dataReferenciaPadrao}T12:00:00Z`);
     base.setUTCDate(base.getUTCDate() - Math.max(0, Math.round(item.diasAtras)));
     return base.toISOString().slice(0, 10);
-  }
-  if (item.chegada && /^\d{2}\/\d{2}\/\d{4}$/.test(String(item.chegada).trim())) {
-    const [dd, mm, yyyy] = String(item.chegada).trim().split('/');
-    return `${yyyy}-${mm}-${dd}`;
   }
   return dataReferenciaPadrao;
 }
@@ -803,12 +810,12 @@ export function classificarJanelaPrazoBP(item) {
  */
 export function calcularAnaliticoSeteDiasEPrazos(
   listaBps = [],
-  dataBaseCalendarioIso = '2026-11-18'
+  dataBaseCalendarioIso = DATA_REFERENCIA_PADRAO
 ) {
   const refIso =
     dataBaseCalendarioIso && /^\d{4}-\d{2}-\d{2}$/.test(dataBaseCalendarioIso)
       ? dataBaseCalendarioIso
-      : '2026-11-18';
+      : obterDataReferenciaIso();
 
   // 1. Constrói os 7 dias do calendário (D-6 até D-0 = refIso)
   const diasMapa = {};
@@ -917,7 +924,7 @@ export function calcularAnaliticoSeteDiasEPrazos(
     const prio = ['ALTA', 'MEDIA', 'BAIXA'].includes(item.prioridade) ? item.prioridade : 'MEDIA';
     const etapa = obterEtapaMacroBP(item);
     const procKey = item.processo === 'ADAPTAÇÃO' ? 'ADAPTACAO' : 'CADASTRO';
-    const dataEntrada = obterDataEntradaIsoBP(item, '2026-11-18');
+    const dataEntrada = obterDataEntradaIsoBP(item, refIso);
     const janela = classificarJanelaPrazoBP(item);
 
     totalBpsBase += 1;

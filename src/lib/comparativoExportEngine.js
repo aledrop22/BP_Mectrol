@@ -1,7 +1,12 @@
 import { obterEtapaMacroBP, calcularResumoSeisEtapas, gerarNomePastaPadrao, obterEquipeFilial } from './filaEngine.js';
 
-// Data de referência do sistema (18/11/2026)
-export const DATA_REF_ISO = '2026-11-18';
+import { DATA_REFERENCIA_PADRAO, formatarDataHoraBR } from './dataReferencia.js';
+
+// Data de referência do sistema: sempre o dia atual (ver dataReferencia.js).
+export const DATA_REF_ISO = DATA_REFERENCIA_PADRAO;
+
+// Data de emissão do relatório, no formato DD/MM/AAAA.
+const dataEmissaoBR = () => formatarDataHoraBR().slice(0, 10);
 
 // Lista de meses de 2026 para comparativo Mês a Mês (desde 01/01/2026)
 export const MESES_2026 = [
@@ -768,7 +773,7 @@ export function gerarPlanilhaExcelXLS({
   filiaisDb = [],
 }) {
   const resumo = resumoFluxo || calcularResumoSeisEtapas(bps, filiaisDb);
-  const dataGeracao = '18/11/2026';
+  const dataGeracao = dataEmissaoBR();
 
   const linhasEtapas = [
     { etapa: '1. Pré-BP / Chegando (Depto. Fiscal → Depto. Manutenção)', bps: resumo.etapas.PRE_BP.bps, fusos: resumo.etapas.PRE_BP.fusos },
@@ -918,7 +923,7 @@ export function gerarPlanilhaExcelXLS({
   </table>
 
   <table>
-    <tr><td colspan="12" class="sec-header">5. LISTAGEM DETALHADA DE BPs (${bps.length} REGISTROS)</td></tr>
+    <tr><td colspan="15" class="sec-header">5. LISTAGEM DETALHADA DE BPs — ESPELHO NEXT BP (${bps.length} REGISTROS)</td></tr>
     <tr class="th-col">
       <th>BP</th>
       <th>Cliente</th>
@@ -927,9 +932,12 @@ export function gerarPlanilhaExcelXLS({
       <th>Filial</th>
       <th>Vendedor (Depto. Comercial)</th>
       <th>Supervisor</th>
-      <th>Qtd. Fusos</th>
-      <th>Modalidade</th>
-      <th>Defeito (quando houver)</th>
+      <th>Depto. Projeto (Responsável)</th>
+      <th>Atividade</th>
+      <th>Tipo de Desenho</th>
+      <th>Prioridade</th>
+      <th>Processo</th>
+      <th>Qtd. Peças</th>
       <th>Dimensional (Ø×P×Comp)</th>
       <th>Nomenclatura Padrão (.ZIP)</th>
     </tr>
@@ -940,6 +948,14 @@ export function gerarPlanilhaExcelXLS({
           item.diametro && item.passo && item.compTotal
             ? `Ø${item.diametro}×P${item.passo}×${item.compTotal}mm`
             : 'Aguardando Laudo / Croqui';
+        const prioRotulo = item.prioridade === 'ALTA' ? 'ALTA' : item.prioridade === 'BAIXA' ? 'BAIXA' : 'MÉDIA';
+        const rawResp = item.responsavelProjeto || 'Alexandre C.';
+        const respNorm =
+          rawResp === 'Alexandre Cardoso'
+            ? 'Alexandre C.'
+            : rawResp === 'Iara Sabino'
+            ? 'Willian Sabino'
+            : rawResp;
         return `<tr>
       <td class="num">#${escaparHtml(item.bp)}</td>
       <td>${escaparHtml(item.cliente)}</td>
@@ -948,9 +964,12 @@ export function gerarPlanilhaExcelXLS({
       <td>${escaparHtml(item.filial)}</td>
       <td>${escaparHtml(item.vendedor)}</td>
       <td>${escaparHtml(eq.coordenador)}</td>
+      <td><strong>${escaparHtml(respNorm)}</strong></td>
+      <td>${escaparHtml(item.atividade || 'CONFECCIONAR DESENHO - ETAPA 01')}</td>
+      <td>${escaparHtml(item.tipoDesenho || 'NOVO DESENHO COM CADASTRO')}</td>
+      <td><strong>${escaparHtml(prioRotulo)}</strong></td>
+      <td>${escaparHtml(item.processo || 'ADAPTAÇÃO')}</td>
       <td class="num">${item.quantidade}</td>
-      <td>${escaparHtml(item.motivoRecebimento)}</td>
-      <td>${escaparHtml(item.defeito || '')}</td>
       <td>${escaparHtml(dim)}</td>
       <td>${escaparHtml(gerarNomePastaPadrao(item))}</td>
     </tr>`;
@@ -1019,7 +1038,7 @@ export function gerarRelatorioPDFBinario({
   };
 
   addText(42, 796, 15, 'F2', 1, 1, 1, 'MECTROL BP - DASHBOARD EXECUTIVO & ANALISE DE BPs');
-  addText(42, 777, 9, 'F1', 0.58, 0.77, 0.99, `Periodo Analisado: ${periodoLabel}   |   Emissao: 18/11/2026`);
+  addText(42, 777, 9, 'F1', 0.58, 0.77, 0.99, `Periodo Analisado: ${periodoLabel}   |   Emissao: ${dataEmissaoBR()}`);
 
   // 4 Cards Superiores de KPIs no PDF
   const kpis = [
@@ -1154,19 +1173,25 @@ export function gerarRelatorioPDFBinario({
   addText(38, curY - 11, 9, 'F2', 1, 1, 1, `4. RELAÇÃO DE BPs ANALISADOS (${bps.length} REGISTROS)`);
   curY -= 28;
 
-  addText(36, curY, 7.8, 'F2', 0.2, 0.25, 0.35, 'BP #     CLIENTE               DATA       FILIAL     FUSOS  DEFEITO            DIMENSIONAL / ETAPA');
+  addText(36, curY, 7.6, 'F2', 0.2, 0.25, 0.35, 'BP #     CLIENTE              PRIO    RESP. DEPTO. PROJETO   ATIVIDADE / PROCESSO');
   curY -= 11;
 
   const maxLinhas = Math.min(bps.length, Math.max(5, Math.floor((curY - 38) / 11)));
   for (let i = 0; i < maxLinhas; i++) {
     const b = bps[i];
-    const eq = obterEquipeFilial(b.filial, filiaisDb);
-    const dataBR = formatarDataBR(obterDataISOBP(b));
-    const dim = b.diametro && b.passo && b.compTotal ? `D${b.diametro}xP${b.passo}x${b.compTotal}` : 'Aguard. Laudo';
-    const etapaMacro = obterEtapaMacroBP(b);
-    const defeitoTxt = b.defeito ? String(b.defeito).slice(0, 18) : '-';
-    const linhaTxt = `#${String(b.bp).padEnd(8, ' ')} ${String(b.cliente).slice(0, 20).padEnd(22, ' ')} ${dataBR.padEnd(11, ' ')} ${String(eq.curto).slice(0, 12).padEnd(13, ' ')} ${String(b.quantidade + 'f').padEnd(5, ' ')} ${defeitoTxt.padEnd(20, ' ')} ${dim} (${etapaMacro})`;
-    addText(36, curY, 7.4, 'F1', 0.15, 0.2, 0.28, linhaTxt);
+    const prio = b.prioridade === 'ALTA' ? 'ALTA ' : b.prioridade === 'BAIXA' ? 'BAIXA' : 'MEDIA';
+    const rawResp = b.responsavelProjeto || 'Alexandre C.';
+    const respNorm =
+      rawResp === 'Alexandre Cardoso'
+        ? 'Alexandre C.'
+        : rawResp === 'Iara Sabino'
+        ? 'Willian Sabino'
+        : rawResp;
+    const resp = String(respNorm).slice(0, 19).padEnd(20, ' ');
+    const ativ = String(b.atividade || 'DESENVOLVIMENTO DE CROQUI').slice(0, 32);
+    const proc = b.processo === 'ADAPTAÇÃO' ? 'ADAPTACAO' : 'CAD/ATUALIZ.';
+    const linhaTxt = `#${String(b.bp).padEnd(7, ' ')} ${String(b.cliente).slice(0, 18).padEnd(20, ' ')} ${prio.padEnd(7, ' ')} ${resp} ${ativ} [${proc}]`;
+    addText(36, curY, 7.2, 'F1', 0.15, 0.2, 0.28, linhaTxt);
     curY -= 10.5;
   }
 

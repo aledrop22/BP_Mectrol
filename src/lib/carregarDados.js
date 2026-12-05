@@ -1,11 +1,9 @@
-import {
-  DADOS_INICIAIS,
-  EQUIPE_DEPTO_PROJETO,
-  COLUNA_A_ATIVIDADES,
-  COLUNA_B_TIPOS_DESENHO,
-  COLUNA_D_PROCESSOS,
-} from '../data/dados';
-import { ordenarFilaBPs, calcularDiasParados, calcularTempoTotalProcesso } from './filaEngine';
+import { DADOS_INICIAIS } from '../data/dados.js';
+import { ordenarFilaBPs, calcularDiasParados, calcularTempoTotalProcesso } from './filaEngine.js';
+import { dataBRParaIso, diasEntreIsos } from './dataReferencia.js';
+
+// Texto exibido quando a informação não existe na base. Nunca é preenchido com valor inventado.
+export const TEXTO_NAO_INFORMADO = 'Não informado';
 
 export function parseCSV(texto) {
   const linhas = [];
@@ -37,122 +35,104 @@ function normalizarPrioridade(valor) {
   return 'MEDIA';
 }
 
+// Primeiro valor preenchido, na ordem de preferência. O CSV vem sempre antes do cadastro demo.
+function escolher(...valores) {
+  for (const v of valores) {
+    if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+  }
+  return '';
+}
+
 function mapearLinhaComEnriquecimento(cabecalho, valores, idx) {
   const reg = Object.fromEntries(cabecalho.map((h, i) => [h.trim(), (valores[i] || '').trim()]));
   const bpNum = reg.BP || reg.Bp || reg.bp || String(55000 + idx);
-  const baseEnriquecida = DADOS_INICIAIS.find((d) => String(d.bp) === String(bpNum)) || {};
+  // Cadastro demo com o mesmo número de BP: só preenche campos que o CSV não traz.
+  const base = DADOS_INICIAIS.find((d) => String(d.bp) === String(bpNum)) || {};
 
-  const urgenciaCsv = (reg.Urgencia || reg.Prioridade || baseEnriquecida.urgencia || 'NORMAL').toUpperCase();
-  const prioridade = reg.Prioridade
-    ? normalizarPrioridade(reg.Prioridade)
-    : baseEnriquecida.prioridade || (urgenciaCsv === 'ALTA' ? 'ALTA' : 'MEDIA');
-  const laudoStr = baseEnriquecida.laudo || reg.Laudo || 'Pendente';
+  const chegada = escolher(reg.Chegada, base.chegada);
+  // Dias desde a chegada são calculados a partir da data real (não mais um número fixo).
+  const diasAtras = diasEntreIsos(dataBRParaIso(chegada)) ?? (typeof base.diasAtras === 'number' ? base.diasAtras : 0);
 
-  const nomesProjeto = EQUIPE_DEPTO_PROJETO.map((e) => e.nome);
-  const respPadrao = nomesProjeto[idx % nomesProjeto.length];
+  const laudo = escolher(reg.Laudo, base.laudo) || 'Pendente';
+  const status = escolher(reg.Status, base.status) || 'Em Andamento';
+  const prioridade = normalizarPrioridade(escolher(reg.Prioridade, reg.Urgencia, base.prioridade));
 
-  const atividadeVal =
-    reg.Atividade ||
-    reg.Coluna_A ||
-    baseEnriquecida.atividade ||
-    COLUNA_A_ATIVIDADES[idx % (COLUNA_A_ATIVIDADES.length - 1)];
+  const atividade = escolher(reg.Atividade, reg.Coluna_A, base.atividade) || TEXTO_NAO_INFORMADO;
+  const tipoDesenho = escolher(reg.Tipo_de_Desenho, reg.TipoDesenho, reg.Coluna_B, base.tipoDesenho) || TEXTO_NAO_INFORMADO;
+  const processo = escolher(reg.Processo, reg.Coluna_D, base.processo) || TEXTO_NAO_INFORMADO;
 
-  const tipoDesenhoVal =
-    reg.Tipo_de_Desenho ||
-    reg.TipoDesenho ||
-    reg.Coluna_B ||
-    baseEnriquecida.tipoDesenho ||
-    COLUNA_B_TIPOS_DESENHO[idx % COLUNA_B_TIPOS_DESENHO.length];
+  const respBruto = escolher(reg.Responsavel_Projeto, reg.Responsavel, base.responsavelProjeto);
+  const responsavelProjeto =
+    respBruto === 'Alexandre Cardoso' ? 'Alexandre C.'
+    : respBruto === 'Iara Sabino' ? 'Willian Sabino'
+    : respBruto || 'Não atribuído';
 
-  const processoVal =
-    reg.Processo ||
-    reg.Coluna_D ||
-    baseEnriquecida.processo ||
-    COLUNA_D_PROCESSOS[idx % COLUNA_D_PROCESSOS.length];
+  const contaNextBP =
+    escolher(reg.Conta, base.contaNextBP) ||
+    (atividade === 'DESENVOLVIMENTO DE CROQUI' ? 'CONTA_2_CROQUI' : 'CONTA_1_TOTAL');
 
-  const rawResp =
-    reg.Responsavel_Projeto ||
-    reg.Responsavel ||
-    baseEnriquecida.responsavelProjeto ||
-    respPadrao;
-  const responsavelProjetoVal =
-    rawResp === 'Alexandre Cardoso'
-      ? 'Alexandre C.'
-      : rawResp === 'Iara Sabino'
-      ? 'Willian Sabino'
-      : rawResp;
+  const vendedor = escolher(reg.Vendedor, base.vendedor) || TEXTO_NAO_INFORMADO;
+  const filial = escolher(reg.Filial, base.filial) || TEXTO_NAO_INFORMADO;
+  const cliente = escolher(reg.Cliente, base.cliente) || TEXTO_NAO_INFORMADO;
 
-  const contaNextBPVal =
-    reg.Conta ||
-    baseEnriquecida.contaNextBP ||
-    (atividadeVal === 'DESENVOLVIMENTO DE CROQUI' ? 'CONTA_2_CROQUI' : 'CONTA_1_TOTAL');
+  const registro = {
+    ...base,
+    bp: bpNum,
+    cliente,
+    razao: escolher(reg.Razao_Social, base.razao, reg.Cliente) || TEXTO_NAO_INFORMADO,
+    nf: escolher(reg.Nota_Fiscal, base.nf),
+    // Quantidade de fusos: o CSV não traz esse campo. Assume 1 por BP (antes era 2 fixo).
+    quantidade: Number(escolher(reg.Quantidade, base.quantidade)) || 1,
+    motivoRecebimento: escolher(reg.Motivo_Recebimento, base.motivoRecebimento) || TEXTO_NAO_INFORMADO,
+    tipoServico: escolher(base.tipoServico) || TEXTO_NAO_INFORMADO,
+    filial,
+    vendedor,
+    vendedorOriginal: vendedor,
+    chegada,
+    diasAtras,
+    prazo: escolher(reg.Prazo, base.prazo),
+    atraso: escolher(reg.Atraso, base.atraso) || '—',
+    status,
+    laudo,
+    dimensionalStatus: base.dimensionalStatus || (laudo === 'Concluído' ? 'Completo' : 'Aguardando Laudo'),
+    etapaMacro: base.etapaMacro || (laudo === 'Concluído' ? 'FILA_CROQUI' : 'AGUARDANDO_LAUDO'),
+    // Datas de laudo: só o que existe no CSV ou no cadastro. Nada é inventado.
+    laudoDifusoInicio: escolher(reg.Laudo_Manutencao_Difuso, base.laudoDifusoInicio),
+    laudoFinalConclusao: escolher(reg.Laudo_Manutencao_Final, base.laudoFinalConclusao),
+    urgencia: prioridade,
+    prioridade,
+    atividade,
+    tipoDesenho,
+    processo,
+    responsavelProjeto,
+    contaNextBP,
+    tipoComponente: escolher(reg.Tipo_Componente, base.tipoComponente) || TEXTO_NAO_INFORMADO,
+    solicitadoEmOrder: base.solicitadoEmOrder || idx + 1,
+    solicitadoEm: escolher(base.solicitadoEm),
+    solicitadoPor: escolher(base.solicitadoPor, vendedor),
+    diametro: escolher(reg.Diametro_Primitivo, base.diametro),
+    passo: escolher(reg.Passo, base.passo),
+    compTotal: escolher(reg.Comp_Total, base.compTotal),
+    precisao: escolher(reg.Precisao, base.precisao),
+    diretoriaOverride: Boolean(base.diretoriaOverride),
+    diretoriaAutorizador: base.diretoriaAutorizador || '',
+    diretoriaMotivo: base.diretoriaMotivo || '',
+    diretoriaTimestamp: base.diretoriaTimestamp || 0,
+    emailComprovante: base.emailComprovante || '',
+    // Tempos por etapa e prazo de envio só existem no cadastro demo. Para BPs reais ficam vazios.
+    gantt: base.gantt || null,
+    tempoParado: base.tempoParado || '',
+    prazoEnvio: base.prazoEnvio || '',
+    dataFinalizacao: base.dataFinalizacao || '',
+    usuarioFinalizacao: base.usuarioFinalizacao || '',
+    primeiroAcesso: chegada,
+    historicoProcessos: base.historicoProcessos || [],
+  };
 
   return {
-    ...baseEnriquecida,
-    bp: bpNum,
-    cliente: reg.Cliente || baseEnriquecida.cliente || 'CLIENTE INDUSTRIAL',
-    razao: reg.Razao_Social || baseEnriquecida.razao || reg.Cliente || 'CLIENTE INDUSTRIAL LTDA',
-    nf: reg.Nota_Fiscal || baseEnriquecida.nf || String(800000 + idx),
-    quantidade: Number(baseEnriquecida.quantidade || reg.Quantidade || 2),
-    motivoRecebimento: baseEnriquecida.motivoRecebimento || reg.Motivo_Recebimento || 'Manutenção',
-    tipoServico: baseEnriquecida.tipoServico || 'Depto. Manutenção + Depto. Projeto',
-    filial: baseEnriquecida.filial || reg.Filial || '03.04 - CAMPINAS',
-    vendedor: baseEnriquecida.vendedor || reg.Vendedor || 'Vanessa Santos',
-    vendedorOriginal: baseEnriquecida.vendedorOriginal || reg.Vendedor || 'Vanessa Santos',
-    chegada: reg.Chegada || baseEnriquecida.chegada || '12/11/2026',
-    diasAtras: baseEnriquecida.diasAtras ?? 10,
-    prazo: reg.Prazo || baseEnriquecida.prazo || '16/11/2026 16:00',
-    atraso: baseEnriquecida.atraso || reg.Atraso || 'No Prazo',
-    tempoParado: baseEnriquecida.tempoParado || '1 dia',
-    prazoEnvio: baseEnriquecida.prazoEnvio || '2 dias',
-    gargaloCritico: Boolean(baseEnriquecida.gargaloCritico),
-    status: baseEnriquecida.status || reg.Status || 'Em Andamento',
-    laudo: laudoStr,
-    dimensionalStatus:
-      baseEnriquecida.dimensionalStatus ||
-      (laudoStr === 'Concluído' ? 'Completo' : 'Aguardando Laudo'),
-    etapaMacro:
-      baseEnriquecida.etapaMacro ||
-      (laudoStr === 'Concluído' ? 'FILA_CROQUI' : 'AGUARDANDO_LAUDO'),
-    laudoDifusoInicio:
-      reg.Laudo_Manutencao_Difuso ||
-      baseEnriquecida.laudoDifusoInicio ||
-      (laudoStr === 'Concluído' ? `${reg.Chegada || '28/10/2026'} 09:00` : ''),
-    laudoFinalConclusao:
-      reg.Laudo_Manutencao_Final ||
-      baseEnriquecida.laudoFinalConclusao ||
-      (laudoStr === 'Concluído' ? `${reg.Chegada || '28/10/2026'} 15:30` : ''),
-    urgencia: urgenciaCsv,
-    prioridade,
-    atividade: atividadeVal,
-    tipoDesenho: tipoDesenhoVal,
-    processo: processoVal,
-    responsavelProjeto: responsavelProjetoVal,
-    contaNextBP: contaNextBPVal,
-    tipoComponente:
-      reg.Tipo_Componente ||
-      baseEnriquecida.tipoComponente ||
-      (processoVal === 'ADAPTAÇÃO' ? 'Fuso Esférico Adaptado' : 'Fuso Retificado'),
-    solicitadoEmOrder: baseEnriquecida.solicitadoEmOrder || idx + 1,
-    solicitadoEm: baseEnriquecida.solicitadoEm || '12/11/2026 09:00',
-    solicitadoPor: baseEnriquecida.solicitadoPor || reg.Vendedor || 'Depto. Comercial',
-    diametro: reg.Diametro_Primitivo !== undefined && reg.Diametro_Primitivo !== '' ? reg.Diametro_Primitivo : (baseEnriquecida.diametro || ''),
-    passo: reg.Passo !== undefined && reg.Passo !== '' ? reg.Passo : (baseEnriquecida.passo || ''),
-    compTotal: reg.Comp_Total !== undefined && reg.Comp_Total !== '' ? reg.Comp_Total : (baseEnriquecida.compTotal || ''),
-    precisao: reg.Precisao !== undefined && reg.Precisao !== '' ? reg.Precisao : (baseEnriquecida.precisao || ''),
-    diretoriaOverride: Boolean(baseEnriquecida.diretoriaOverride),
-    diretoriaAutorizador: baseEnriquecida.diretoriaAutorizador || '',
-    diretoriaMotivo: baseEnriquecida.diretoriaMotivo || '',
-    diretoriaTimestamp: baseEnriquecida.diretoriaTimestamp || 0,
-    emailComprovante: baseEnriquecida.emailComprovante || '',
-    gantt: baseEnriquecida.gantt || { inicio: 2, laudo: 2, croqui: 2, desenho: 2, manut: 2, limite: 12 },
-    // Campos de rastreamento adicionais
-    dataFinalizacao: baseEnriquecida.dataFinalizacao || (laudoStr === 'Concluído' ? reg.Chegada || baseEnriquecida.chegada : ''),
-    usuarioFinalizacao: baseEnriquecida.usuarioFinalizacao || (laudoStr === 'Concluído' ? baseEnriquecida.responsavelProjeto || 'Não informado' : ''),
-    primeiroAcesso: baseEnriquecida.primeiroAcesso || reg.Chegada || baseEnriquecida.chegada || '',
-    tempoTotalProcesso: calcularTempoTotalProcesso(baseEnriquecida),
-    diasParadosCalculados: calcularDiasParados(baseEnriquecida),
-    historicoProcessos: baseEnriquecida.historicoProcessos || [],
+    ...registro,
+    tempoTotalProcesso: calcularTempoTotalProcesso(registro),
+    diasParadosCalculados: calcularDiasParados(registro),
   };
 }
 

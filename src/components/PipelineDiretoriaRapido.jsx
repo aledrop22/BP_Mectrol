@@ -15,9 +15,8 @@ export default function PipelineDiretoriaRapido({
   onAprovarFuraFilaDireto,
 }) {
   const [termoBp, setTermoBp] = useState('');
-  const [motivoDiretoria, setMotivoDiretoria] = useState(
-    'Vendedor entrou em contato com a Diretoria — autorizado passar na frente da fila (#1).'
-  );
+  // Sem texto pronto: quem registra precisa descrever o motivo antes de confirmar.
+  const [motivoDiretoria, setMotivoDiretoria] = useState('');
 
   const resultadosBusca = useMemo(() => {
     const t = termoBp.trim().toLowerCase();
@@ -149,15 +148,18 @@ export default function PipelineDiretoriaRapido({
                 ) : (
                   <button
                     type="button"
+                    disabled={!motivoDiretoria.trim()}
+                    title={motivoDiretoria.trim() ? '' : 'Descreva o motivo antes de confirmar'}
                     onClick={() =>
                       onAprovarFuraFilaDireto(item.bp, {
-                        autorizador: 'Diretoria Executiva',
-                        motivo: motivoDiretoria,
-                        emailComprovante: 'Aprovação Direta via Busca Rápida de BP',
+                        // Quem autorizou não é identificado por este atalho (ver pendências).
+                        autorizador: 'Não informado (registro rápido)',
+                        motivo: motivoDiretoria.trim(),
+                        emailComprovante: 'Registro rápido sem comprovante anexado',
                         perfilAtivo: 'DIRETORIA',
                       })
                     }
-                    className="w-full py-2 px-3 rounded-lg text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 transition flex items-center justify-center gap-1.5"
+                    className="w-full py-2 px-3 rounded-lg text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <ArrowUpCircle className="w-3.5 h-3.5" />
                     <span>Passar BP #{item.bp} na Frente de Todos (#1)</span>

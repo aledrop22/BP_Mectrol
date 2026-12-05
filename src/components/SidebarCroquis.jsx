@@ -30,14 +30,6 @@ export const MODELOS_DASHBOARD = [
     icon: GanttChartSquare,
   },
   {
-    id: 'DASH_3',
-    curto: 'BI Volume & Metas',
-    sub: 'Realizados vs. Para Fazer',
-    nome: 'Volume por Filial & Realizado vs. A Fazer (Ref. BP Dash 3)',
-    origem: 'BP Dash 3',
-    icon: BarChart3,
-  },
-  {
     id: 'AUTORAL_2',
     curto: 'Fila, Diretoria & Férias',
     sub: 'Prioridades e Fura-Fila #1',
@@ -47,10 +39,10 @@ export const MODELOS_DASHBOARD = [
   },
   {
     id: 'AUTORAL_3',
-    curto: '10 Filiais & 5 Etapas',
-    sub: 'Depto. Comercial e Departamentos',
-    nome: 'Banco das 10 Filiais (Depto. Comercial) e 5 Etapas por Departamento',
-    origem: '10 Filiais & Etapas',
+    curto: 'Filiais',
+    sub: '10 Filiais • Depto. Comercial',
+    nome: 'Filiais (Depto. Comercial • Acompanhamento e Volume das 10 Filiais)',
+    origem: 'Filiais',
     icon: Building2,
   },
 ];

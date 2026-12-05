@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
+  DADOS_INICIAIS,
   FILIAIS_DB_INICIAL,
 } from './data/dados';
 import { PALETAS_TEMAS, obterVariaveisTema } from './data/temas';
@@ -14,38 +15,15 @@ import {
   obterEtapaMacroBP,
   calcularResumoSeisEtapas,
   avancarEtapaFluxoBP,
-  correspondeFiltroSolicitacao,
 } from './lib/filaEngine';
 import SidebarCroquis, { MODELOS_DASHBOARD } from './components/SidebarCroquis';
-import PainelConfigColeta from './components/PainelConfigColeta';
 import PainelDashboardVisual from './components/PainelDashboardVisual';
 import ModalFuraFilaDiretoria from './components/ModalFuraFilaDiretoria';
 import { filtrarBPsPorPeriodoOuCalendario } from './lib/comparativoExportEngine';
-
-const CROQUI_LOCAL_STORAGE_KEY = 'mectrol-nextbp-croqui-local';
-
-function lerCroquiLocal() {
-  try {
-    const value = JSON.parse(localStorage.getItem(CROQUI_LOCAL_STORAGE_KEY) || '{}');
-    return value && typeof value === 'object' ? value : {};
-  } catch {
-    return {};
-  }
-}
-
-function mesclarCroquiLocal(listaBps) {
-  const salvo = lerCroquiLocal();
-  return listaBps.map((item) => ({
-    ...item,
-    diametro: salvo[item.bp]?.diametro ?? item.diametro,
-    passo: salvo[item.bp]?.passo ?? item.passo,
-    compUtil: salvo[item.bp]?.compUtil ?? item.compUtil,
-    compTotal: salvo[item.bp]?.compTotal ?? item.compTotal,
-  }));
-}
+import { DATA_REFERENCIA_PADRAO } from './lib/dataReferencia';
 
 export default function DashboardNextBP() {
-  const [bps, setBps] = useState([]);
+  const [bps, setBps] = useState(() => ordenarFilaBPs(DADOS_INICIAIS));
   const [filiaisDb, setFiliaisDb] = useState(FILIAIS_DB_INICIAL);
 
   // Sidebar único recolhível (mostra os 6 ícones + nomes quando aberto, ou só os 6 ícones quando recolhido)
@@ -55,16 +33,15 @@ export default function DashboardNextBP() {
   const [modeloAtivo, setModeloAtivo] = useState('DASH_1');
 
   // BP selecionado para inspeção rápida no Dashboard
-  const [bpSelecionadoId, setBpSelecionadoId] = useState('');
+  const [bpSelecionadoId, setBpSelecionadoId] = useState('53193');
 
-  // Filtros globais (Período, Filial, Etapa, Solicitação e Busca)
+  // Filtros globais (Período 30/60/90 dias, Calendário, Filial, Etapa, Motivo e Busca)
   const [filtroPeriodo, setFiltroPeriodo] = useState('30'); // '30' | '60' | '90' | 'TODOS' | 'CALENDARIO'
   const [dataInicio, setDataInicio] = useState('2026-01-01');
-  const [dataFim, setDataFim] = useState('2026-11-18');
+  const [dataFim, setDataFim] = useState(DATA_REFERENCIA_PADRAO);
   const [filtroFilial, setFiltroFilial] = useState('Todas');
   const [filtroEtapa, setFiltroEtapa] = useState('TODAS');
-  const [filtroConta, setFiltroConta] = useState('TODAS');
-  const [filtroSolicitacao, setFiltroSolicitacao] = useState('TODOS');
+  const [filtroMotivo, setFiltroMotivo] = useState('Todos');
   const [busca, setBusca] = useState('');
 
   // 4 Modelos de Tema (2 Dark: dark-colorido, dark-neutro | 2 White: white-colorido, white-intercalado)
@@ -77,40 +54,13 @@ export default function DashboardNextBP() {
   const [avisoTempoReal, setAvisoTempoReal] = useState(null);
 
   useEffect(() => {
-    let ativo = true;
-    let falhasConsecutivas = 0;
-    const atualizarDados = async () => {
-      try {
-        const ordenados = ordenarFilaBPs(await carregarDados());
-        if (!ativo) return;
-        falhasConsecutivas = 0;
-        setBps(mesclarCroquiLocal(ordenados));
-        setAvisoTempoReal((aviso) =>
-          aviso?.titulo === 'Dados reais indisponíveis' ? null : aviso
-        );
-        setBpSelecionadoId((selecionado) =>
-          ordenados.some((item) => String(item.bp) === String(selecionado))
-            ? selecionado
-            : ordenados[0]?.bp || ''
-        );
-      } catch (error) {
-        console.error('Não foi possível carregar os dados reais dos BPs.', error);
-        falhasConsecutivas += 1;
-        if (ativo && falhasConsecutivas >= 2) {
-          setAvisoTempoReal({
-            titulo: 'Dados reais indisponíveis',
-            detalhe: 'O JSON local ainda não foi sincronizado ou está indisponível.',
-          });
-        }
+    carregarDados().then((dados) => {
+      const ordenados = ordenarFilaBPs(dados);
+      setBps(ordenados);
+      if (ordenados.length > 0) {
+        setBpSelecionadoId(ordenados[0].bp);
       }
-    };
-
-    void atualizarDados();
-    const intervalo = setInterval(() => void atualizarDados(), 60 * 1000);
-    return () => {
-      ativo = false;
-      clearInterval(intervalo);
-    };
+    });
   }, []);
 
   const temaAtivo = useMemo(
@@ -173,7 +123,7 @@ export default function DashboardNextBP() {
     [bpsPorPeriodo, filiaisDb]
   );
 
-  // Lista filtrada por Filial, Etapa, Solicitação e Busca
+  // Lista filtrada por Filial, Etapa, Motivo e Busca
   const bpsFiltrados = useMemo(() => {
     return bpsPorPeriodo.filter((item) => {
       const matchFilial =
@@ -181,9 +131,8 @@ export default function DashboardNextBP() {
       const etapaItem = obterEtapaMacroBP(item);
       const matchEtapa =
         filtroEtapa === 'TODAS' || etapaItem === filtroEtapa;
-      const matchSolicitacao = correspondeFiltroSolicitacao(item, filtroSolicitacao);
-      const matchConta =
-        filtroConta === 'TODAS' || (item.contas || []).includes(filtroConta);
+      const matchMotivo =
+        filtroMotivo === 'Todos' || item.motivoRecebimento === filtroMotivo;
       const termo = busca.trim().toLowerCase();
       const matchBusca =
         !termo ||
@@ -191,9 +140,9 @@ export default function DashboardNextBP() {
         item.cliente.toLowerCase().includes(termo) ||
         item.nf.toLowerCase().includes(termo) ||
         item.vendedor.toLowerCase().includes(termo);
-      return matchFilial && matchEtapa && matchSolicitacao && matchConta && matchBusca;
+      return matchFilial && matchEtapa && matchMotivo && matchBusca;
     });
-  }, [bpsPorPeriodo, filtroFilial, filtroEtapa, filtroSolicitacao, filtroConta, busca]);
+  }, [bpsPorPeriodo, filtroFilial, filtroEtapa, filtroMotivo, busca]);
 
   const mapaPosicoes = useMemo(() => {
     const ativos = bpsOrdenados.filter((b) => obterEtapaMacroBP(b) !== 'CONCLUIDO');
@@ -234,23 +183,9 @@ export default function DashboardNextBP() {
   };
 
   const atualizarCampo = (bpNum, campo, valor) => {
-    setBps((prev) => {
-      const atualizada = prev.map((item) => (item.bp === bpNum ? { ...item, [campo]: valor } : item));
-      if (['diametro', 'passo', 'compUtil', 'compTotal'].includes(campo)) {
-        const salvo = lerCroquiLocal();
-        const item = atualizada.find((b) => b.bp === bpNum);
-        if (item) {
-          salvo[bpNum] = {
-            diametro: item.diametro || '',
-            passo: item.passo || '',
-            compUtil: item.compUtil || '',
-            compTotal: item.compTotal || '',
-          };
-          localStorage.setItem(CROQUI_LOCAL_STORAGE_KEY, JSON.stringify(salvo));
-        }
-      }
-      return atualizada;
-    });
+    setBps((prev) =>
+      prev.map((item) => (item.bp === bpNum ? { ...item, [campo]: valor } : item))
+    );
   };
 
   const handleMudarEtapaBP = (bpNum, novaEtapaMacro) => {
@@ -389,8 +324,6 @@ export default function DashboardNextBP() {
           id="painel-paginas-scroll"
           className="flex-1 min-w-0 h-full overflow-y-auto px-3 sm:px-6 py-4 space-y-4"
         >
-          {import.meta.env.DEV && <PainelConfigColeta />}
-
           {avisoTempoReal && (
             <div
               role="status"
@@ -440,10 +373,8 @@ export default function DashboardNextBP() {
             onMudarFilial={setFiltroFilial}
             filtroEtapa={filtroEtapa}
             onMudarEtapa={setFiltroEtapa}
-            filtroConta={filtroConta}
-            onMudarFiltroConta={setFiltroConta}
-            filtroSolicitacao={filtroSolicitacao}
-            onMudarFiltroSolicitacao={setFiltroSolicitacao}
+            filtroMotivo={filtroMotivo}
+            onMudarMotivo={setFiltroMotivo}
             busca={busca}
             onMudarBusca={setBusca}
             copiadoId={copiadoId}

@@ -21,10 +21,9 @@ export default function ModalFuraFilaDiretoria({
   const [modoValidacao, setModoValidacao] = useState(
     perfilAtivo === 'DIRETORIA' ? 'DIRETO_DIRETORIA' : 'ANEXO_EMAIL'
   );
-  const [autorizador, setAutorizador] = useState('Roberto Mectrol (Diretor Industrial)');
-  const [motivo, setMotivo] = useState(
-    'Vendedor alinhou com a Diretoria: cliente com máquina parada em linha crítica. Autorizado subir para #1 da fila geral.'
-  );
+  // Sem valores padrão: quem registra precisa informar quem autorizou e o motivo.
+  const [autorizador, setAutorizador] = useState('');
+  const [motivo, setMotivo] = useState('');
   const [nomeArquivoEmail, setNomeArquivoEmail] = useState(
     item?.emailComprovante || `autorizacao_diretoria_bp_${item?.bp || 'novo'}.eml`
   );
@@ -43,6 +42,11 @@ export default function ModalFuraFilaDiretoria({
   const handleSubmit = (e) => {
     e.preventDefault();
     setErro('');
+
+    if (!autorizador.trim()) {
+      setErro('Informe o nome de quem autorizou o fura-fila.');
+      return;
+    }
 
     if (!motivo.trim()) {
       setErro('Descreva o motivo ou alinhamento comercial autorizado pela Diretoria.');

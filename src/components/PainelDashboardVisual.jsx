@@ -36,6 +36,7 @@ import PipelineDiretoriaRapido from './PipelineDiretoriaRapido';
 import PainelCalendarioExportacao from './PainelCalendarioExportacao';
 import PainelOlharClinicoNextBP from './PainelOlharClinicoNextBP';
 import PainelGraficosDecisaoGestao from './PainelGraficosDecisaoGestao';
+import { DATA_REFERENCIA_PADRAO } from '../lib/dataReferencia';
 
 // Mini Sparkline SVG estilo BP Dash 1 e BP Dash 3
 function SparklineSVG({ points = [4, 6, 5, 8, 7, 10], color = '#38BDF8' }) {
@@ -80,7 +81,7 @@ export default function PainelDashboardVisual({
   filtroPeriodo,
   onMudarPeriodo,
   dataInicio = '2026-01-01',
-  dataFim = '2026-11-18',
+  dataFim = DATA_REFERENCIA_PADRAO,
   onMudarDataInicio = () => {},
   onMudarDataFim = () => {},
   filtroFilial,
@@ -105,8 +106,6 @@ export default function PainelDashboardVisual({
 }) {
   // Opção no Modelo 3 (BP Dash 3) para alternar entre Colunas Verticais e Barras Horizontais
   const [orientacaoGraficoFilial, setOrientacaoGraficoFilial] = useState('COLUNAS'); // 'COLUNAS' | 'BARRAS'
-  // Opção para simular o volume de 189 BPs / 50 realizados mencionado pelo usuário ou usar a base atual
-  const [escalaHistorica189, setEscalaHistorica189] = useState(false);
 
   // Sincronização do Next BP: 'SINCRONIZADA' (Geral) | 'CONTA_1_TOTAL' (Total) | 'CONTA_2_CROQUI' (Croqui)
   const [contaNextBP, setContaNextBP] = useState('SINCRONIZADA');
@@ -132,7 +131,7 @@ export default function PainelDashboardVisual({
   const [inicioA, setInicioA] = useState('2026-01-01');
   const [fimA, setFimA] = useState('2026-06-30');
   const [inicioB, setInicioB] = useState('2026-07-01');
-  const [fimB, setFimB] = useState('2026-11-18');
+  const [fimB, setFimB] = useState(DATA_REFERENCIA_PADRAO);
   const [modalRelatorioAberto, setModalRelatorioAberto] = useState(false);
   const [observacoesAnalise, setObservacoesAnalise] = useState('');
 
@@ -200,18 +199,11 @@ export default function PainelDashboardVisual({
     );
   };
 
-  const fatorEscala = escalaHistorica189
-    ? Math.max(1, Number((189 / Math.max(1, resumoFluxo.totalBps)).toFixed(1)))
-    : 1;
-
-  const totalBpsExibido = escalaHistorica189
-    ? 189
-    : resumoFluxo.totalBps;
-  const concluidosBpsExibido = escalaHistorica189
-    ? 50
-    : resumoFluxo.concluidosBps;
+  // Totais sempre reais (a simulação de lote fictício foi removida).
+  const totalBpsExibido = resumoFluxo.totalBps;
+  const concluidosBpsExibido = resumoFluxo.concluidosBps;
   const paraFazerBpsExibido = Math.max(0, totalBpsExibido - concluidosBpsExibido);
-  const totalFusosExibido = Math.round(resumoFluxo.totalFusos * fatorEscala);
+  const totalFusosExibido = resumoFluxo.totalFusos;
 
   const isNeutroDark = paletaId === 'dark-neutro' && modoCor === 'dark';
 
@@ -225,8 +217,8 @@ export default function PainelDashboardVisual({
     <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
       {ETAPAS_FLUXO_CONFIG.map((et) => {
         const dadosEtapa = resumoFluxo.etapas[et.id] || { bps: 0, fusos: 0 };
-        const bpsCount = Math.round(dadosEtapa.bps * fatorEscala);
-        const fusosCount = Math.round(dadosEtapa.fusos * fatorEscala);
+        const bpsCount = dadosEtapa.bps;
+        const fusosCount = dadosEtapa.fusos;
         const ativo = filtroEtapa === et.id;
 
         const headerBg = isNeutroDark
@@ -490,7 +482,7 @@ export default function PainelDashboardVisual({
                 title={`${fil.nome} — Sup: ${fil.coordenador} | Assist: ${fil.assistente}`}
               >
                 <span className="text-[10px] font-mono font-bold tabular-nums" style={{ color: 'var(--text-primary)' }}>
-                  {Math.round(fil.totalFusos * fatorEscala)}f
+                  {fil.totalFusos}f
                 </span>
                 <div
                   className="w-full max-w-[34px] rounded-t-md overflow-hidden flex flex-col-reverse border"
@@ -556,7 +548,7 @@ export default function PainelDashboardVisual({
                     </span>
                   </span>
                   <span className="font-mono tabular-nums shrink-0">
-                    {Math.round(fil.totalBps * fatorEscala)} BPs · {Math.round(fil.totalFusos * fatorEscala)} fusos
+                    {fil.totalBps} BPs · {fil.totalFusos} fusos
                   </span>
                 </div>
                 <div className="w-full h-3.5 rounded-md overflow-hidden flex" style={{ backgroundColor: 'var(--bg-subtle)' }}>
@@ -863,23 +855,6 @@ export default function PainelDashboardVisual({
             <span className="text-amber-500 font-bold">
               Para Fazer: {paraFazerBpsExibido} BPs
             </span>
-            <button
-              type="button"
-              onClick={() => setEscalaHistorica189((prev) => !prev)}
-              className="px-2 py-0.5 rounded border text-[11px] font-sans font-semibold transition"
-              style={{
-                backgroundColor: escalaHistorica189
-                  ? 'var(--accent-primary)'
-                  : 'var(--bg-subtle)',
-                borderColor: 'var(--border-strong)',
-                color: escalaHistorica189 ? '#FFFFFF' : 'var(--text-secondary)',
-              }}
-            >
-              {escalaHistorica189
-                ? 'Simulando Lote 189 BPs (50 OK)'
-                : 'Simular Lote 189 BPs (50 OK)'}
-            </button>
-
             {/* Botões de Exportação Formatada: Excel (.XLS) e Dashboard PDF (.PDF) */}
             <button
               type="button"
@@ -1345,7 +1320,8 @@ export default function PainelDashboardVisual({
                 <tbody className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
                   {bpsFiltrados.map((item) => {
                     const eq = obterInfoAssistente(item.filial, filiaisDb);
-                    const g = item.gantt || { inicio: 2, laudo: 2, croqui: 2, desenho: 2, manut: 2, limite: 12 };
+                    // Sem tempos por etapa cadastrados: barras zeradas, em vez de dias inventados.
+                    const g = item.gantt || { inicio: 0, laudo: 0, croqui: 0, desenho: 0, manut: 0, limite: 12 };
                     const etapaAtual = obterEtapaMacroBP(item);
                     const isConcluido = etapaAtual === 'CONCLUIDO';
                     const diasParados = calcularDiasParados(item);
@@ -1476,8 +1452,10 @@ export default function PainelDashboardVisual({
             onMesclarFerias={onMesclarFerias}
             onAdicionarVendedorFilial={onAdicionarVendedorFilial}
             onAtualizarEquipeFilial={onAtualizarEquipeFilial}
-            onFiltrarPorFilialEVendedor={(codFilial) => {
+            onFiltrarPorFilialEVendedor={(codFilial, nomeVendedor) => {
               onMudarFilial(codFilial);
+              // A busca global casa com o campo vendedor, então filtra pelo vendedor clicado.
+              onMudarBusca(nomeVendedor || '');
               onMudarModelo('DASH_1');
             }}
           />
@@ -1591,8 +1569,10 @@ export default function PainelDashboardVisual({
             onMesclarFerias={onMesclarFerias}
             onAdicionarVendedorFilial={onAdicionarVendedorFilial}
             onAtualizarEquipeFilial={onAtualizarEquipeFilial}
-            onFiltrarPorFilialEVendedor={(codFilial) => {
+            onFiltrarPorFilialEVendedor={(codFilial, nomeVendedor) => {
               onMudarFilial(codFilial);
+              // A busca global casa com o campo vendedor, então filtra pelo vendedor clicado.
+              onMudarBusca(nomeVendedor || '');
               onMudarModelo('DASH_1');
             }}
           />
