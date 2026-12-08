@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-04T19:45:04.352Z",
-  "total": 45,
+  "atualizadoEm": "2026-12-08T10:23:04.294Z",
+  "total": 46,
   "registros": [
     {
       "BP": "53193",
@@ -4793,6 +4793,92 @@
           "Usuario": "Estoque",
           "Executor": "",
           "Inicio": "01/12/2026 11:26",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55443",
+      "Solicitacao": "55443",
+      "Cliente": "JUND-ROL COMERCIO E IMPORTACAO DE ROLAMENTOS LTDA",
+      "Razao_Social": "",
+      "Nota_Fiscal": "202568",
+      "Quantidade": 1,
+      "Motivo_Recebimento": "",
+      "Defeito": "Fuso vindo para analise de manutenção",
+      "Filial": "",
+      "Assistente": "Leticia Carvalho",
+      "Vendedor": "DISTRIBUIÇÃO",
+      "Chegada": "08/12/2026",
+      "Prazo": "08/12/2026 17:00",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "02/12/2026 11:16",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 202568; CLIENTE/FORNECEDOR: JUND-ROL COMERCIO E IMPORTACAO DE ROLAMENTOS LTDA; N° DA NOTA FISCAL: 202568; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 08/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "02/12/2026 11:16",
+          "Entrega": "02/12/2026 11:16",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Leticia Carvalho",
+          "Inicio": "02/12/2026 11:16",
+          "Entrega": "04/12/2026 16:32",
+          "Concluido": true
+        },
+        {
+          "Atividade": "",
+          "Usuario": "Hugo Yamasita Domingues",
+          "Executor": "",
+          "Inicio": "02/12/2026 17:27",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Leticia Carvalho",
+          "Executor": "Estoque",
+          "Inicio": "04/12/2026 16:32",
+          "Entrega": "08/12/2026 07:22",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "08/12/2026 07:22",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "08/12/2026 07:22",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "08/12/2026 07:22",
           "Entrega": "",
           "Concluido": false
         }
