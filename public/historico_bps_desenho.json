@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-08T12:42:04.782Z",
+  "atualizadoEm": "2026-12-08T19:47:04.529Z",
   "total": 46,
   "registros": [
     {
@@ -5025,16 +5025,16 @@
       "Vendedor": "LUCAS NOGUEIRA",
       "Chegada": "04/12/2026",
       "Prazo": "07/12/2026 15:58",
-      "Entrega": "",
+      "Entrega": "08/12/2026 16:46",
       "Atraso": "",
-      "Status": "Pendente",
+      "Status": "Concluído",
       "Solicitado_Em": "03/12/2026 09:31",
       "Solicitante": "Admin",
       "Responsavel": "[G] Desenho",
-      "Categoria_Solicitacao": "PENDENCIAS",
+      "Categoria_Solicitacao": "ATIVIDADES_EXECUTADAS",
       "Atividade": "REALIZAÇÃO DE CROQUI",
       "Descricao": "N° DA NF: 158564; CLIENTE/FORNECEDOR: CESTARI-INDL E COML S/A; N° DA NOTA FISCAL: 158564; FILIAL RESPONSÁVEL: 03.01 - COMERCIAL BAURU; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 04/12/2026;",
-      "Etapa_Macro": "PRE_BP",
+      "Etapa_Macro": "FILA_DESENHO_FINAL",
       "Laudo_Manutencao_Difuso": "",
       "Laudo_Manutencao_Final": "",
       "Historico": [
@@ -5073,10 +5073,10 @@
         {
           "Atividade": "ENTRADA DE NOTA FISCAL",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Patricia Nogueira Tavares",
           "Inicio": "04/12/2026 15:58",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "08/12/2026 14:29",
+          "Concluido": true
         },
         {
           "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
@@ -5089,8 +5089,24 @@
         {
           "Atividade": "REALIZAÇÃO DE CROQUI",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Alexandre Cardoso de Souza",
           "Inicio": "04/12/2026 15:58",
+          "Entrega": "08/12/2026 16:46",
+          "Concluido": true
+        },
+        {
+          "Atividade": "GERAR PEDIDO DE RETORNO",
+          "Usuario": "Patricia Nogueira Tavares",
+          "Executor": "",
+          "Inicio": "08/12/2026 14:29",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "08/12/2026 16:46",
           "Entrega": "",
           "Concluido": false
         }
