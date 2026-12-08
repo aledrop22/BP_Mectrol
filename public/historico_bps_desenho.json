@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-08T10:23:04.294Z",
+  "atualizadoEm": "2026-12-08T12:02:04.948Z",
   "total": 46,
   "registros": [
     {
@@ -4297,18 +4297,18 @@
       "Vendedor": "IGOR LEAL",
       "Chegada": "01/12/2026",
       "Prazo": "02/12/2026 09:08",
-      "Entrega": "",
+      "Entrega": "08/12/2026 09:02",
       "Atraso": "",
-      "Status": "Pendente",
+      "Status": "Concluído",
       "Solicitado_Em": "24/11/2026 13:55",
       "Solicitante": "Admin",
       "Responsavel": "[G] Desenho",
-      "Categoria_Solicitacao": "PENDENCIAS",
+      "Categoria_Solicitacao": "ATIVIDADES_EXECUTADAS",
       "Atividade": "REALIZAÇÃO DE CROQUI",
       "Descricao": "N° DA NF: 491780; CLIENTE/FORNECEDOR: ASTEMO CAMPINAS LTDA; N° DA NOTA FISCAL: 491780; FILIAL RESPONSÁVEL: 03.04 - COMERCIAL CAMPINAS; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 01/12/2026;",
-      "Etapa_Macro": "PRE_BP",
-      "Laudo_Manutencao_Difuso": "",
-      "Laudo_Manutencao_Final": "",
+      "Etapa_Macro": "FILA_DESENHO_FINAL",
+      "Laudo_Manutencao_Difuso": "2026-12-07 13:50:59",
+      "Laudo_Manutencao_Final": "2026-12-07 14:01:20",
       "Historico": [
         {
           "Atividade": "RECEBIMENTO DA NF DIGITAL",
@@ -4337,24 +4337,48 @@
         {
           "Atividade": "ENTRADA DE NOTA FISCAL",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Patricia Nogueira Tavares",
           "Inicio": "01/12/2026 10:08",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "02/12/2026 08:58",
+          "Concluido": true
         },
         {
           "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Manutenção",
           "Inicio": "01/12/2026 10:08",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "07/12/2026 13:50",
+          "Concluido": true
         },
         {
           "Atividade": "REALIZAÇÃO DE CROQUI",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Alexandre Cardoso de Souza",
           "Inicio": "01/12/2026 10:08",
+          "Entrega": "08/12/2026 09:02",
+          "Concluido": true
+        },
+        {
+          "Atividade": "GERAR PEDIDO DE RETORNO",
+          "Usuario": "Patricia Nogueira Tavares",
+          "Executor": "Patricia Nogueira Tavares",
+          "Inicio": "02/12/2026 08:58",
+          "Entrega": "02/12/2026 09:32",
+          "Concluido": true
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO - FINAL",
+          "Usuario": "Manutenção",
+          "Executor": "Manutenção",
+          "Inicio": "07/12/2026 13:50",
+          "Entrega": "07/12/2026 14:01",
+          "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "08/12/2026 09:02",
           "Entrega": "",
           "Concluido": false
         }
