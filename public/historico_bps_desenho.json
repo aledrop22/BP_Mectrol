@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-09T15:11:05.056Z",
-  "total": 46,
+  "atualizadoEm": "2026-12-09T18:10:06.546Z",
+  "total": 47,
   "registros": [
     {
       "BP": "53193",
@@ -4771,6 +4771,84 @@
           "Usuario": "Alexandre Cardoso de Souza",
           "Executor": "",
           "Inicio": "27/11/2026 15:41",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55358",
+      "Solicitacao": "55358",
+      "Cliente": "DANA INDUSTRIAS LTDA",
+      "Razao_Social": "",
+      "Nota_Fiscal": "722283",
+      "Quantidade": 1,
+      "Motivo_Recebimento": "",
+      "Defeito": "NÃO CONSTA",
+      "Filial": "03.05 - COMERCIAL CAXIAS",
+      "Assistente": "Valdeci Antônio Cardoso Junior",
+      "Vendedor": "EDUARDO DEL RIO",
+      "Chegada": "09/12/2026",
+      "Prazo": "10/12/2026 14:09",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "30/11/2026 09:31",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 722283; CLIENTE/FORNECEDOR: DANA INDUSTRIAS LTDA; N° DA NOTA FISCAL: 722283; FILIAL RESPONSÁVEL: 03.05 - COMERCIAL CAXIAS; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 09/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "30/11/2026 09:31",
+          "Entrega": "30/11/2026 09:31",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Valdeci Antônio Cardoso Junior",
+          "Inicio": "30/11/2026 09:31",
+          "Entrega": "01/12/2026 08:04",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Valdeci Antônio Cardoso Junior",
+          "Executor": "Estoque",
+          "Inicio": "01/12/2026 08:04",
+          "Entrega": "09/12/2026 15:09",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "09/12/2026 15:09",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "09/12/2026 15:09",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "09/12/2026 15:09",
           "Entrega": "",
           "Concluido": false
         }
