@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-08T19:47:04.529Z",
+  "atualizadoEm": "2026-12-09T14:06:04.298Z",
   "total": 46,
   "registros": [
     {
@@ -19,16 +19,16 @@
       "Vendedor": "IGOR LELAL",
       "Chegada": "18/09/2026",
       "Prazo": "21/09/2026 10:36",
-      "Entrega": "",
+      "Entrega": "09/12/2026 11:05",
       "Atraso": "",
-      "Status": "Pendente",
+      "Status": "Concluído",
       "Solicitado_Em": "04/09/2026 09:30",
       "Solicitante": "Admin",
       "Responsavel": "[G] Desenho",
-      "Categoria_Solicitacao": "PENDENCIAS",
+      "Categoria_Solicitacao": "ATIVIDADES_EXECUTADAS",
       "Atividade": "REALIZAÇÃO DE CROQUI",
       "Descricao": "N° DA NF: 1416969; CLIENTE/FORNECEDOR: COMPANHIA BRASILEIRA DE ALUMINIO; N° DA NOTA FISCAL: 1416969; FILIAL RESPONSÁVEL: 03.04 - COMERCIAL CAMPINAS; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 18/09/2026;",
-      "Etapa_Macro": "FILA_CROQUI",
+      "Etapa_Macro": "FILA_DESENHO_FINAL",
       "Laudo_Manutencao_Difuso": "2026-11-05 13:12:35",
       "Laudo_Manutencao_Final": "2026-11-05 13:19:31",
       "Historico": [
@@ -75,10 +75,10 @@
         {
           "Atividade": "REALIZAÇÃO DE CROQUI",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Alexandre Cardoso de Souza",
           "Inicio": "18/09/2026 10:36",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "09/12/2026 11:05",
+          "Concluido": true
         },
         {
           "Atividade": "GERAR PEDIDO DE RETORNO",
@@ -95,6 +95,14 @@
           "Inicio": "05/11/2026 13:12",
           "Entrega": "05/11/2026 13:19",
           "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "09/12/2026 11:05",
+          "Entrega": "",
+          "Concluido": false
         }
       ],
       "Conta": "Conta Croqui"
