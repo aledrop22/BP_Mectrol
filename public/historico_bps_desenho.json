@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-09T14:19:04.209Z",
+  "atualizadoEm": "2026-12-09T14:20:07.218Z",
   "total": 47,
   "registros": [
     {
@@ -4791,16 +4791,16 @@
       "Vendedor": "IGOR LEAL",
       "Chegada": "01/12/2026",
       "Prazo": "02/12/2026 10:26",
-      "Entrega": "",
+      "Entrega": "09/12/2026 11:19",
       "Atraso": "",
-      "Status": "Pendente",
+      "Status": "Concluído",
       "Solicitado_Em": "01/12/2026 11:15",
       "Solicitante": "Admin",
       "Responsavel": "[G] Desenho",
-      "Categoria_Solicitacao": "PENDENCIAS",
+      "Categoria_Solicitacao": "ATIVIDADES_EXECUTADAS",
       "Atividade": "REALIZAÇÃO DE CROQUI",
       "Descricao": "N° DA NF: 242114; CLIENTE/FORNECEDOR: FAGOR EDERLAN BRASILEIRA AUTO-PECAS LTDA.; N° DA NOTA FISCAL: 242114; FILIAL RESPONSÁVEL: 03.07 - COMERCIAL BELO HORIZONTE; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 01/12/2026;",
-      "Etapa_Macro": "PRE_BP",
+      "Etapa_Macro": "FILA_DESENHO_FINAL",
       "Laudo_Manutencao_Difuso": "",
       "Laudo_Manutencao_Final": "",
       "Historico": [
@@ -4831,10 +4831,10 @@
         {
           "Atividade": "ENTRADA DE NOTA FISCAL",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Patricia Nogueira Tavares",
           "Inicio": "01/12/2026 11:26",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "02/12/2026 09:00",
+          "Concluido": true
         },
         {
           "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
@@ -4847,8 +4847,24 @@
         {
           "Atividade": "REALIZAÇÃO DE CROQUI",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Alexandre Cardoso de Souza",
           "Inicio": "01/12/2026 11:26",
+          "Entrega": "09/12/2026 11:19",
+          "Concluido": true
+        },
+        {
+          "Atividade": "GERAR PEDIDO DE RETORNO",
+          "Usuario": "Patricia Nogueira Tavares",
+          "Executor": "Patricia Nogueira Tavares",
+          "Inicio": "02/12/2026 09:00",
+          "Entrega": "02/12/2026 09:36",
+          "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "09/12/2026 11:19",
           "Entrega": "",
           "Concluido": false
         }
