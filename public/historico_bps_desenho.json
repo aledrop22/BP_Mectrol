@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "conta": "croqui",
   "contaNome": "Conta Croqui",
-  "atualizadoEm": "2026-12-09T18:10:06.546Z",
-  "total": 47,
+  "atualizadoEm": "2026-12-11T22:35:46.897Z",
+  "total": 53,
   "registros": [
     {
       "BP": "53193",
@@ -779,6 +779,100 @@
           "Inicio": "12/11/2026 15:25",
           "Entrega": "",
           "Concluido": true
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "54465",
+      "Solicitacao": "54465",
+      "Cliente": "SANGATI BERGA SA",
+      "Razao_Social": "",
+      "Nota_Fiscal": "34847",
+      "Quantidade": 1,
+      "Motivo_Recebimento": "",
+      "Defeito": "NÃO CONSTA",
+      "Filial": "03.01 - COMERCIAL BAURU",
+      "Assistente": "Valdeci Antônio Cardoso Junior",
+      "Vendedor": "LUCAS NOGUEIRA",
+      "Chegada": "11/12/2026",
+      "Prazo": "14/12/2026 11:10",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "26/10/2026 16:20",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 34847; CLIENTE/FORNECEDOR: SANGATI BERGA SA; N° DA NOTA FISCAL: 34847; FILIAL RESPONSÁVEL: 03.01 - COMERCIAL BAURU; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 11/12/2026;",
+      "Etapa_Macro": "AGUARDANDO_LAUDO",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "26/10/2026 16:20",
+          "Entrega": "26/10/2026 16:20",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Valdeci Antônio Cardoso Junior",
+          "Inicio": "26/10/2026 16:20",
+          "Entrega": "27/10/2026 08:27",
+          "Concluido": true
+        },
+        {
+          "Atividade": "",
+          "Usuario": "Pamela Alves",
+          "Executor": "",
+          "Inicio": "26/10/2026 16:33",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Valdeci Antônio Cardoso Junior",
+          "Executor": "Estoque",
+          "Inicio": "27/10/2026 08:27",
+          "Entrega": "11/12/2026 11:10",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "Patricia Nogueira Tavares",
+          "Inicio": "11/12/2026 11:10",
+          "Entrega": "11/12/2026 13:43",
+          "Concluido": true
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 11:10",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 11:10",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "GERAR PEDIDO DE RETORNO",
+          "Usuario": "Patricia Nogueira Tavares",
+          "Executor": "",
+          "Inicio": "11/12/2026 13:43",
+          "Entrega": "",
+          "Concluido": false
         }
       ],
       "Conta": "Conta Croqui"
@@ -4394,84 +4488,6 @@
       "Conta": "Conta Croqui"
     },
     {
-      "BP": "55206",
-      "Solicitacao": "55206",
-      "Cliente": "H.F. SISTEMAS DE FREIO LTDA",
-      "Razao_Social": "",
-      "Nota_Fiscal": "195761",
-      "Quantidade": 1,
-      "Motivo_Recebimento": "",
-      "Defeito": "Recuperação de fuso",
-      "Filial": "03.06 - COMERCIAL JOINVILLE",
-      "Assistente": "Alan Cardeck",
-      "Vendedor": "Carlos Maia",
-      "Chegada": "03/12/2026",
-      "Prazo": "04/12/2026 08:38",
-      "Entrega": "",
-      "Atraso": "",
-      "Status": "Pendente",
-      "Solicitado_Em": "24/11/2026 15:40",
-      "Solicitante": "Admin",
-      "Responsavel": "[G] Desenho",
-      "Categoria_Solicitacao": "PENDENCIAS",
-      "Atividade": "REALIZAÇÃO DE CROQUI",
-      "Descricao": "N° DA NF: 195761; CLIENTE/FORNECEDOR: H.F. SISTEMAS DE FREIO LTDA; N° DA NOTA FISCAL: 195761; FILIAL RESPONSÁVEL: 03.06 - COMERCIAL JOINVILLE; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 03/12/2026;",
-      "Etapa_Macro": "PRE_BP",
-      "Laudo_Manutencao_Difuso": "",
-      "Laudo_Manutencao_Final": "",
-      "Historico": [
-        {
-          "Atividade": "RECEBIMENTO DA NF DIGITAL",
-          "Usuario": "Admin",
-          "Executor": "Admin",
-          "Inicio": "24/11/2026 15:40",
-          "Entrega": "24/11/2026 15:40",
-          "Concluido": true
-        },
-        {
-          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
-          "Usuario": "Admin",
-          "Executor": "Alan Cardeck",
-          "Inicio": "24/11/2026 15:40",
-          "Entrega": "25/11/2026 13:54",
-          "Concluido": true
-        },
-        {
-          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
-          "Usuario": "Alan Cardeck",
-          "Executor": "Estoque",
-          "Inicio": "25/11/2026 13:54",
-          "Entrega": "03/12/2026 09:38",
-          "Concluido": true
-        },
-        {
-          "Atividade": "ENTRADA DE NOTA FISCAL",
-          "Usuario": "Estoque",
-          "Executor": "",
-          "Inicio": "03/12/2026 09:38",
-          "Entrega": "",
-          "Concluido": false
-        },
-        {
-          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
-          "Usuario": "Estoque",
-          "Executor": "",
-          "Inicio": "03/12/2026 09:38",
-          "Entrega": "",
-          "Concluido": false
-        },
-        {
-          "Atividade": "REALIZAÇÃO DE CROQUI",
-          "Usuario": "Estoque",
-          "Executor": "",
-          "Inicio": "03/12/2026 09:38",
-          "Entrega": "",
-          "Concluido": false
-        }
-      ],
-      "Conta": "Conta Croqui"
-    },
-    {
       "BP": "55277",
       "Solicitacao": "55277",
       "Cliente": "FIDIA DO BRASIL COMERCIO DE EQUIPAMENTOS LTDA",
@@ -4791,18 +4807,18 @@
       "Vendedor": "EDUARDO DEL RIO",
       "Chegada": "09/12/2026",
       "Prazo": "10/12/2026 14:09",
-      "Entrega": "",
+      "Entrega": "10/12/2026 15:54",
       "Atraso": "",
-      "Status": "Pendente",
+      "Status": "Concluído",
       "Solicitado_Em": "30/11/2026 09:31",
       "Solicitante": "Admin",
       "Responsavel": "[G] Desenho",
-      "Categoria_Solicitacao": "PENDENCIAS",
+      "Categoria_Solicitacao": "ATIVIDADES_EXECUTADAS",
       "Atividade": "REALIZAÇÃO DE CROQUI",
       "Descricao": "N° DA NF: 722283; CLIENTE/FORNECEDOR: DANA INDUSTRIAS LTDA; N° DA NOTA FISCAL: 722283; FILIAL RESPONSÁVEL: 03.05 - COMERCIAL CAXIAS; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 09/12/2026;",
-      "Etapa_Macro": "PRE_BP",
-      "Laudo_Manutencao_Difuso": "",
-      "Laudo_Manutencao_Final": "",
+      "Etapa_Macro": "FILA_DESENHO_FINAL",
+      "Laudo_Manutencao_Difuso": "2026-12-11 08:28:12",
+      "Laudo_Manutencao_Final": "2026-12-11 08:35:53",
       "Historico": [
         {
           "Atividade": "RECEBIMENTO DA NF DIGITAL",
@@ -4831,24 +4847,56 @@
         {
           "Atividade": "ENTRADA DE NOTA FISCAL",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Patricia Nogueira Tavares",
           "Inicio": "09/12/2026 15:09",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "11/12/2026 13:44",
+          "Concluido": true
         },
         {
           "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Manutenção",
           "Inicio": "09/12/2026 15:09",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "11/12/2026 08:28",
+          "Concluido": true
         },
         {
           "Atividade": "REALIZAÇÃO DE CROQUI",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Alexandre Cardoso de Souza",
           "Inicio": "09/12/2026 15:09",
+          "Entrega": "10/12/2026 15:54",
+          "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "10/12/2026 15:54",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO - FINAL",
+          "Usuario": "Manutenção",
+          "Executor": "Manutenção",
+          "Inicio": "11/12/2026 08:28",
+          "Entrega": "11/12/2026 08:35",
+          "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Manutenção",
+          "Executor": "",
+          "Inicio": "11/12/2026 08:35",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "GERAR PEDIDO DE RETORNO",
+          "Usuario": "Patricia Nogueira Tavares",
+          "Executor": "",
+          "Inicio": "11/12/2026 13:44",
           "Entrega": "",
           "Concluido": false
         }
@@ -4963,18 +5011,18 @@
       "Vendedor": "DISTRIBUIÇÃO",
       "Chegada": "08/12/2026",
       "Prazo": "08/12/2026 17:00",
-      "Entrega": "",
+      "Entrega": "10/12/2026 15:37",
       "Atraso": "",
-      "Status": "Pendente",
+      "Status": "Concluído",
       "Solicitado_Em": "02/12/2026 11:16",
       "Solicitante": "Admin",
       "Responsavel": "[G] Desenho",
-      "Categoria_Solicitacao": "PENDENCIAS",
+      "Categoria_Solicitacao": "ATIVIDADES_EXECUTADAS",
       "Atividade": "REALIZAÇÃO DE CROQUI",
       "Descricao": "N° DA NF: 202568; CLIENTE/FORNECEDOR: JUND-ROL COMERCIO E IMPORTACAO DE ROLAMENTOS LTDA; N° DA NOTA FISCAL: 202568; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 08/12/2026;",
-      "Etapa_Macro": "PRE_BP",
-      "Laudo_Manutencao_Difuso": "",
-      "Laudo_Manutencao_Final": "",
+      "Etapa_Macro": "FILA_DESENHO_FINAL",
+      "Laudo_Manutencao_Difuso": "2026-12-11 07:39:35",
+      "Laudo_Manutencao_Final": "2026-12-11 07:50:18",
       "Historico": [
         {
           "Atividade": "RECEBIMENTO DA NF DIGITAL",
@@ -5011,24 +5059,112 @@
         {
           "Atividade": "ENTRADA DE NOTA FISCAL",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Patricia Nogueira Tavares",
           "Inicio": "08/12/2026 07:22",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "08/12/2026 09:54",
+          "Concluido": true
         },
         {
           "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Manutenção",
           "Inicio": "08/12/2026 07:22",
-          "Entrega": "",
-          "Concluido": false
+          "Entrega": "11/12/2026 07:39",
+          "Concluido": true
         },
         {
           "Atividade": "REALIZAÇÃO DE CROQUI",
           "Usuario": "Estoque",
-          "Executor": "",
+          "Executor": "Alexandre Cardoso de Souza",
           "Inicio": "08/12/2026 07:22",
+          "Entrega": "10/12/2026 15:37",
+          "Concluido": true
+        },
+        {
+          "Atividade": "GERAR PEDIDO DE RETORNO",
+          "Usuario": "Patricia Nogueira Tavares",
+          "Executor": "Patricia Nogueira Tavares",
+          "Inicio": "08/12/2026 09:54",
+          "Entrega": "09/12/2026 08:32",
+          "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "10/12/2026 12:09",
+          "Entrega": "",
+          "Concluido": true
+        },
+        {
+          "Atividade": "",
+          "Usuario": "Hugo Yamasita Domingues",
+          "Executor": "",
+          "Inicio": "10/12/2026 13:11",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "",
+          "Usuario": "Hugo Yamasita Domingues",
+          "Executor": "",
+          "Inicio": "10/12/2026 13:11",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "",
+          "Usuario": "Hugo Yamasita Domingues",
+          "Executor": "",
+          "Inicio": "10/12/2026 13:11",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "",
+          "Usuario": "Hugo Yamasita Domingues",
+          "Executor": "",
+          "Inicio": "10/12/2026 13:11",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "10/12/2026 15:37",
+          "Entrega": "",
+          "Concluido": true
+        },
+        {
+          "Atividade": "",
+          "Usuario": "Pamela Alves",
+          "Executor": "",
+          "Inicio": "10/12/2026 15:45",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO - FINAL",
+          "Usuario": "Manutenção",
+          "Executor": "Manutenção",
+          "Inicio": "11/12/2026 07:39",
+          "Entrega": "11/12/2026 07:50",
+          "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Manutenção",
+          "Executor": "",
+          "Inicio": "11/12/2026 07:50",
+          "Entrega": "",
+          "Concluido": true
+        },
+        {
+          "Atividade": "",
+          "Usuario": "Valdeci Antônio Cardoso Junior",
+          "Executor": "",
+          "Inicio": "11/12/2026 07:53",
           "Entrega": "",
           "Concluido": false
         }
@@ -5233,6 +5369,498 @@
           "Usuario": "Alexandre Cardoso de Souza",
           "Executor": "",
           "Inicio": "08/12/2026 16:46",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55516",
+      "Solicitacao": "55516",
+      "Cliente": "MAHLE METAL LEVE S.A",
+      "Razao_Social": "",
+      "Nota_Fiscal": "645660",
+      "Quantidade": 2,
+      "Motivo_Recebimento": "",
+      "Defeito": "Fuso enviado para análise de reparo",
+      "Filial": "03.07 - COMERCIAL BELO HORIZONTE",
+      "Assistente": "Mariana Mara",
+      "Vendedor": "IGOR LEAL",
+      "Chegada": "10/12/2026",
+      "Prazo": "11/12/2026 10:29",
+      "Entrega": "11/12/2026 09:04",
+      "Atraso": "",
+      "Status": "Concluído",
+      "Solicitado_Em": "04/12/2026 16:05",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "ATIVIDADES_EXECUTADAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 645660; CLIENTE/FORNECEDOR: MAHLE METAL LEVE S.A; N° DA NOTA FISCAL: 645660; FILIAL RESPONSÁVEL: 03.07 - COMERCIAL BELO HORIZONTE; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 10/12/2026;",
+      "Etapa_Macro": "FILA_DESENHO_FINAL",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "04/12/2026 16:05",
+          "Entrega": "04/12/2026 16:05",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Mariana Mara",
+          "Inicio": "04/12/2026 16:05",
+          "Entrega": "09/12/2026 15:33",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Mariana Mara",
+          "Executor": "Estoque",
+          "Inicio": "09/12/2026 15:33",
+          "Entrega": "10/12/2026 11:29",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "Patricia Nogueira Tavares",
+          "Inicio": "10/12/2026 11:29",
+          "Entrega": "11/12/2026 14:55",
+          "Concluido": true
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "10/12/2026 11:29",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "Alexandre Cardoso de Souza",
+          "Inicio": "10/12/2026 11:29",
+          "Entrega": "11/12/2026 09:04",
+          "Concluido": true
+        },
+        {
+          "Atividade": "APROVAÇÃO COMERCIAL [LAUDO + CROQUI]",
+          "Usuario": "Alexandre Cardoso de Souza",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:04",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "GERAR PEDIDO DE RETORNO",
+          "Usuario": "Patricia Nogueira Tavares",
+          "Executor": "Patricia Nogueira Tavares",
+          "Inicio": "11/12/2026 14:55",
+          "Entrega": "11/12/2026 15:01",
+          "Concluido": true
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55517",
+      "Solicitacao": "55517",
+      "Cliente": "DORMER PRAMET SOLUCOES PARA USINAGEM LTDA",
+      "Razao_Social": "",
+      "Nota_Fiscal": "74580",
+      "Quantidade": 2,
+      "Motivo_Recebimento": "",
+      "Defeito": "ENVIADO PARA ANALISE DE REPARO\n\nPRE CARGA\nFOLGA\nANALISE EMPENAMENTO\nPOLIMENTO",
+      "Filial": "03.02 - COMERCIAL SAO PAULO",
+      "Assistente": "Ingryd Heloisa Geraldo da Silva",
+      "Vendedor": "VICTOR SILVA",
+      "Chegada": "11/12/2026",
+      "Prazo": "14/12/2026 09:38",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "04/12/2026 16:11",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 74580; CLIENTE/FORNECEDOR: DORMER PRAMET SOLUCOES PARA USINAGEM LTDA; N° DA NOTA FISCAL: 74580; FILIAL RESPONSÁVEL: 03.02 - COMERCIAL SAO PAULO; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 11/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "04/12/2026 16:11",
+          "Entrega": "04/12/2026 16:11",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Ingryd Heloisa Geraldo da Silva",
+          "Inicio": "04/12/2026 16:11",
+          "Entrega": "07/12/2026 09:35",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Ingryd Heloisa Geraldo da Silva",
+          "Executor": "Estoque",
+          "Inicio": "07/12/2026 09:35",
+          "Entrega": "11/12/2026 09:38",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:38",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:38",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:38",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55591",
+      "Solicitacao": "55591",
+      "Cliente": "EATON LTDA",
+      "Razao_Social": "",
+      "Nota_Fiscal": "111288",
+      "Quantidade": 1,
+      "Motivo_Recebimento": "",
+      "Defeito": "NÃO CONSTA",
+      "Filial": "03.05 - COMERCIAL CAXIAS",
+      "Assistente": "Valdeci Antônio Cardoso Junior",
+      "Vendedor": "EDUARDO MACHADO",
+      "Chegada": "11/12/2026",
+      "Prazo": "14/12/2026 09:25",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "09/12/2026 09:55",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 111288; CLIENTE/FORNECEDOR: EATON LTDA; N° DA NOTA FISCAL: 111288; FILIAL RESPONSÁVEL: 03.05 - COMERCIAL CAXIAS; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 11/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "09/12/2026 09:55",
+          "Entrega": "09/12/2026 09:55",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Valdeci Antônio Cardoso Junior",
+          "Inicio": "09/12/2026 09:55",
+          "Entrega": "11/12/2026 07:55",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Valdeci Antônio Cardoso Junior",
+          "Executor": "Estoque",
+          "Inicio": "11/12/2026 07:55",
+          "Entrega": "11/12/2026 09:25",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:25",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:25",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:25",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55610",
+      "Solicitacao": "55610",
+      "Cliente": "DORMER PRAMET SOLUCOES PARA USINAGEM LTDA",
+      "Razao_Social": "",
+      "Nota_Fiscal": "74624",
+      "Quantidade": 1,
+      "Motivo_Recebimento": "",
+      "Defeito": "ENVIADO PARA ANALISE DE REPARO\n\nPRE CARGA\nFOLGA\nANALISE EMPENAMENTO\nPOLIMENTO",
+      "Filial": "03.02 - COMERCIAL SAO PAULO",
+      "Assistente": "Ingryd Heloisa Geraldo da Silva",
+      "Vendedor": "VICTOR AUGUSTO SILVA",
+      "Chegada": "11/12/2026",
+      "Prazo": "14/12/2026 09:38",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "09/12/2026 17:05",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 74624; CLIENTE/FORNECEDOR: DORMER PRAMET SOLUCOES PARA USINAGEM LTDA; N° DA NOTA FISCAL: 74624; FILIAL RESPONSÁVEL: 03.02 - COMERCIAL SAO PAULO; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 11/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "09/12/2026 17:05",
+          "Entrega": "09/12/2026 17:05",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Ingryd Heloisa Geraldo da Silva",
+          "Inicio": "09/12/2026 17:05",
+          "Entrega": "09/12/2026 17:14",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Ingryd Heloisa Geraldo da Silva",
+          "Executor": "Estoque",
+          "Inicio": "09/12/2026 17:14",
+          "Entrega": "11/12/2026 09:38",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:38",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:38",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:38",
+          "Entrega": "",
+          "Concluido": false
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55614",
+      "Solicitacao": "55614",
+      "Cliente": "MAHLE METAL LEVE S.A",
+      "Razao_Social": "",
+      "Nota_Fiscal": "646149",
+      "Quantidade": 1,
+      "Motivo_Recebimento": "",
+      "Defeito": "Fuso enviado para análise de reparo",
+      "Filial": "03.07 - COMERCIAL BELO HORIZONTE",
+      "Assistente": "Mariana Mara",
+      "Vendedor": "IGOR LEAL",
+      "Chegada": "10/12/2026",
+      "Prazo": "14/12/2026 09:13",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "09/12/2026 17:30",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 646149; CLIENTE/FORNECEDOR: MAHLE METAL LEVE S.A; N° DA NOTA FISCAL: 646149; FILIAL RESPONSÁVEL: 03.07 - COMERCIAL BELO HORIZONTE; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 10/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "2026-12-11 10:34:27",
+      "Laudo_Manutencao_Final": "2026-12-11 10:40:28",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "09/12/2026 17:30",
+          "Entrega": "09/12/2026 17:30",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Mariana Mara",
+          "Inicio": "09/12/2026 17:30",
+          "Entrega": "11/12/2026 08:48",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Mariana Mara",
+          "Executor": "Estoque",
+          "Inicio": "11/12/2026 08:48",
+          "Entrega": "11/12/2026 09:13",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:13",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "Manutenção",
+          "Inicio": "11/12/2026 09:13",
+          "Entrega": "11/12/2026 10:34",
+          "Concluido": true
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 09:13",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO - FINAL",
+          "Usuario": "Manutenção",
+          "Executor": "Manutenção",
+          "Inicio": "11/12/2026 10:34",
+          "Entrega": "11/12/2026 10:40",
+          "Concluido": true
+        }
+      ],
+      "Conta": "Conta Croqui"
+    },
+    {
+      "BP": "55669",
+      "Solicitacao": "55669",
+      "Cliente": "CNC TECNOLOGIA LTDA - EPP",
+      "Razao_Social": "",
+      "Nota_Fiscal": "6222",
+      "Quantidade": 1,
+      "Motivo_Recebimento": "",
+      "Defeito": "Fuso para manutenção.",
+      "Filial": "03.04 - COMERCIAL CAMPINAS",
+      "Assistente": "Vanessa Santos",
+      "Vendedor": "IGOR LEAL",
+      "Chegada": "11/12/2026",
+      "Prazo": "14/12/2026 13:31",
+      "Entrega": "",
+      "Atraso": "",
+      "Status": "Pendente",
+      "Solicitado_Em": "11/12/2026 13:15",
+      "Solicitante": "Admin",
+      "Responsavel": "[G] Desenho",
+      "Categoria_Solicitacao": "PENDENCIAS",
+      "Atividade": "REALIZAÇÃO DE CROQUI",
+      "Descricao": "N° DA NF: 6222; CLIENTE/FORNECEDOR: CNC TECNOLOGIA LTDA - EPP; N° DA NOTA FISCAL: 6222; FILIAL RESPONSÁVEL: 03.04 - COMERCIAL CAMPINAS; MOTIVO DO RECEBIMENTO DO ITEM:: MANUTENÇÃO DE FUSOS; DATA DE CHEGADA: 11/12/2026;",
+      "Etapa_Macro": "PRE_BP",
+      "Laudo_Manutencao_Difuso": "",
+      "Laudo_Manutencao_Final": "",
+      "Historico": [
+        {
+          "Atividade": "RECEBIMENTO DA NF DIGITAL",
+          "Usuario": "Admin",
+          "Executor": "Admin",
+          "Inicio": "11/12/2026 13:15",
+          "Entrega": "11/12/2026 13:15",
+          "Concluido": true
+        },
+        {
+          "Atividade": "INFORMAÇÕES PARA RECEBIMENTO",
+          "Usuario": "Admin",
+          "Executor": "Vanessa Santos",
+          "Inicio": "11/12/2026 13:15",
+          "Entrega": "11/12/2026 13:29",
+          "Concluido": true
+        },
+        {
+          "Atividade": "RECEBIMENTO DA PEÇA EM ESTOQUE",
+          "Usuario": "Vanessa Santos",
+          "Executor": "Estoque",
+          "Inicio": "11/12/2026 13:29",
+          "Entrega": "11/12/2026 13:31",
+          "Concluido": true
+        },
+        {
+          "Atividade": "ENTRADA DE NOTA FISCAL",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 13:31",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "LAUDO DE MANUTENÇÃO DE FUSOS",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 13:31",
+          "Entrega": "",
+          "Concluido": false
+        },
+        {
+          "Atividade": "REALIZAÇÃO DE CROQUI",
+          "Usuario": "Estoque",
+          "Executor": "",
+          "Inicio": "11/12/2026 13:31",
           "Entrega": "",
           "Concluido": false
         }
